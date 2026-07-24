@@ -1,0 +1,22 @@
+# Global config only — per-engagement site blocks live in sites/*.caddy,
+# managed by deploy/new-engagement.sh and deploy/remove-engagement.sh.
+
+# Baseline security headers for every engagement site. `header` alone is not
+# enough to make these authoritative against a reverse-proxied upstream: Go's
+# httputil.ReverseProxy (used by Caddy's `reverse_proxy`) copies upstream
+# response headers via Header.Add(), not Set(), so it appends to whatever
+# value this directive already queued instead of replacing it. Each site
+# block's `reverse_proxy` therefore strips Referrer-Policy,
+# X-Content-Type-Options, and X-Frame-Options from the upstream response via
+# `header_down` (see deploy/new-engagement.sh) before this directive's value
+# is written, which is what actually makes these authoritative.
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+	}
+}
+
+import sites/*.caddy

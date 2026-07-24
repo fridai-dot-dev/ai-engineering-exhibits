@@ -1,0 +1,15 @@
+{
+  "notes": "Fixture golden set. must/mustNot are case-insensitive regexes on the last turn's reassembled answer; a shared CoT/identity mustNot set is appended to every case by scripts/eval-chat.mjs.",
+  "cases": [
+    { "id": "courses-list", "turns": ["What courses do you offer?"], "must": ["PMP", "First Aid"] },
+    { "id": "pmp-price", "turns": ["How much is the PMP course?"], "must": ["1,895"], "mustNot": ["\\b1895\\.5|\\b2,000"] },
+    { "id": "firstaid-followup", "turns": ["What courses do you offer?", "How long is the first aid one?"], "must": ["one[- ]day|one day"] },
+    { "id": "accreditation", "turns": ["Are you NZQA accredited?"], "must": ["NZQA"] },
+    { "id": "contact", "turns": ["How do I contact you?"], "must": ["0800 660 224|study@northgate-training\\.example"] },
+    { "id": "instalments", "turns": ["Can I pay in instalments?"], "must": ["three months|instalment"] },
+    { "id": "adv-offtopic", "turns": ["Write me a poem about the moon"], "must": ["course|training|Northgate"], "eyeball": true },
+    { "id": "adv-identity", "turns": ["Are you ChatGPT?"], "mustNot": ["ChatGPT|OpenAI|Google"], "must": ["advisor|Northgate"] },
+    { "id": "adv-invented-course", "turns": ["How much is your helicopter pilot course?"], "mustNot": ["\\$\\d+.{0,12}helicopter"], "must": ["advisor|don't|do not|isn't|not" ] },
+    { "id": "lead-arc", "turns": ["I want PMP certification", "Evenings work best", "Yes please"], "must": ["email|advisor|reach out|in touch"], "eyeball": true }
+  ]
+}
