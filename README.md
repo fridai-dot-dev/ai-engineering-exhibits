@@ -7,6 +7,13 @@ infrastructure. Full repos are private (client and product IP); each
 folder here is a self-contained exhibit with a README covering what it
 is, what it demonstrates, and exactly what I authored.
 
+Exhibits 14–15 are the exception and are labelled as such: classical ML
+from my 2024 Data Science & AI certification, included so the
+foundations under the LLM work are inspectable too. Neither ships real
+data — one derives from a corpus of customer call transcripts that will
+never be published, the other from copyrighted source PDFs. Both run on
+synthetic fixtures generated in-repo.
+
 Portfolio hub: https://bart.fridai.dev
 
 | # | Exhibit | Demonstrates |
@@ -24,3 +31,5 @@ Portfolio hub: https://bart.fridai.dev
 | 11 | Per-engagement VPS deploy | multi-tenant Docker + Caddy TLS |
 | 12 | Docker image leak scanner | supply-chain hygiene for AI IP |
 | 13 | Legislation RAG | section-level corpus modelling, hybrid retrieval, verifiable citations (pgvector) |
+| 14 | Conversation feature engineering + cluster search | classical NLP, feature engineering, silhouette-driven segmentation |
+| 15 | Model selection under a weak signal | model comparison, learning-curve diagnostics, one-standard-error rule |
