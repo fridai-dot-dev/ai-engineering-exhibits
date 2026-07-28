@@ -19,7 +19,7 @@ Portfolio hub: https://bart.fridai.dev
 | # | Exhibit | Demonstrates |
 |---|---------|--------------|
 | 01 | LLM batch reliability | token-aware batching, integrity checks, staged retries |
-| 02 | Bedrock + LangChain structured outputs | cloud LLM integration, Pydantic schemas |
+| 02 | Bedrock + LangChain structured outputs | cloud LLM integration, Pydantic schemas, quota-shaped throttling ladder |
 | 03 | Multi-provider model router | fallback chains, schema-validated retries, token ledger |
 | 04 | Workflow dispatcher with human gates | staged orchestration, pause semantics |
 | 05 | Hybrid RAG on Cloudflare Workers | RRF fusion, graceful degradation |
@@ -33,3 +33,4 @@ Portfolio hub: https://bart.fridai.dev
 | 13 | Legislation RAG | section-level corpus modelling, hybrid retrieval, verifiable citations (pgvector) |
 | 14 | Conversation feature engineering + cluster search | classical NLP, feature engineering, silhouette-driven segmentation |
 | 15 | Model selection under a weak signal | model comparison, learning-curve diagnostics, one-standard-error rule |
+| 16 | Graceful degradation under failure | semantic fallback ladder, retryability classification, refusing to fabricate |
