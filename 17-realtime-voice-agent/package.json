@@ -1,0 +1,12 @@
+{
+  "name": "realtime-voice-agent-exhibit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "find openai gemini tests -type f -name '*.js' -print0 | xargs -0 -n1 node --check",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.10"
+  }
+}
