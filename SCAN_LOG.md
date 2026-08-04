@@ -8,3 +8,5 @@ clean
 clean — exhibit 17 realtime voice agent
 ]633;E;date;0a472112-4882-473e-b0c5-c3e7f59f607e]633;CTue Aug  4 14:42:02 +04 2026
 clean — exhibit 18 consent-gated agent actions
+]633;E;date;a4356e6c-aea9-43aa-a72b-dac40e804fef]633;CTue Aug  4 15:15:42 +04 2026
+clean — exhibit 19 private context isolation
