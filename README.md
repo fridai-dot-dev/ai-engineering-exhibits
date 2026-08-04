@@ -36,3 +36,4 @@ Portfolio hub: https://bart.fridai.dev
 | 16 | Graceful degradation under failure | semantic fallback ladder, retryability classification, refusing to fabricate |
 | 17 | Realtime voice agent | OpenAI Realtime/WebRTC, Gemini Live/WebSockets, streamed PCM audio, interruption, transcription and short-lived session credentials |
 | 18 | Consent-gated agent actions | draft-only tools, explicit confirmation, signed authorization, idempotency and durable per-session limits |
+| 19 | Private context isolation | hashed bearer exchange, signed sessions, safe projections, expiry and revocation |
