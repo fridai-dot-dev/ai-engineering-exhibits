@@ -6,3 +6,5 @@ Mon Jul 27 11:26:44 +04 2026
 clean
 ]633;E;date;2693bd82-5acf-473c-96cd-375695424d5f]633;CTue Aug  4 13:58:44 +04 2026
 clean — exhibit 17 realtime voice agent
+]633;E;date;0a472112-4882-473e-b0c5-c3e7f59f607e]633;CTue Aug  4 14:42:02 +04 2026
+clean — exhibit 18 consent-gated agent actions

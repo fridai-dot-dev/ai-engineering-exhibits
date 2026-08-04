@@ -35,3 +35,4 @@ Portfolio hub: https://bart.fridai.dev
 | 15 | Model selection under a weak signal | model comparison, learning-curve diagnostics, one-standard-error rule |
 | 16 | Graceful degradation under failure | semantic fallback ladder, retryability classification, refusing to fabricate |
 | 17 | Realtime voice agent | OpenAI Realtime/WebRTC, Gemini Live/WebSockets, streamed PCM audio, interruption, transcription and short-lived session credentials |
+| 18 | Consent-gated agent actions | draft-only tools, explicit confirmation, signed authorization, idempotency and durable per-session limits |
