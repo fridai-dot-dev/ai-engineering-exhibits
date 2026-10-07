@@ -1,0 +1,22 @@
+[
+  {
+    "contactId": "101",
+    "ownerId": "7003",
+    "subject": "Part-time Data Science dates",
+    "receivedAt": "2026-10-05T21:15:00.000Z",
+    "draft": "Hi Alex,\n\nThanks for getting in touch. The next part-time Data Science and AI intake starts on 2 November 2026, and applications close on 23 October 2026. The course fee is 14,500. Payment plans are available, and I can go through them with you on a call.\n\nAs you work full time, our webinar on 14 October 2026 may help. It covers what the first year looks like.\n\nWould a short call this week suit you?\n\nCasey",
+    "datesMentioned": ["2026-11-02", "2026-10-23", "2026-10-14"],
+    "unknownDates": [],
+    "datesOk": true
+  },
+  {
+    "contactId": "104",
+    "ownerId": "7004",
+    "subject": "Software Engineering start date",
+    "receivedAt": "2026-10-05T22:05:00.000Z",
+    "draft": "Hi Sam,\n\nThanks for your question. The next part-time Software Engineering intake starts on 9 November 2026. Applications close on 27/11/2026.\n\nWould you like a call to go through the timetable?\n\nDevon",
+    "datesMentioned": ["2026-11-09"],
+    "unknownDates": ["2026-11-09"],
+    "datesOk": false
+  }
+]

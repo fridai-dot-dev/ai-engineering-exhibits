@@ -1,0 +1,1130 @@
+{
+  "id": "adm02EnquiryDraft",
+  "name": "02 Enquiry draft",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Two inboxes, one path\nThe shared enquiry address and each adviser's own inbox feed the same steps. In practice there is one adviser trigger per mailbox. Automated mail is dropped.",
+        "height": 900,
+        "width": 860,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -78,
+        -240
+      ],
+      "id": "362304b4-4807-4152-ace1-dacb116398eb",
+      "name": "Note: inboxes"
+    },
+    {
+      "parameters": {
+        "content": "## Who is asking, and what is current?\nWorkflow 01 returns the contact, their adviser and the dates still open to them. Unknown senders are labelled for a person to triage.",
+        "height": 900,
+        "width": 620,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        962,
+        -240
+      ],
+      "id": "f53ac71e-09a0-4a1e-a04e-b8744b8620dd",
+      "name": "Note: context"
+    },
+    {
+      "parameters": {
+        "content": "## A model writes the draft\nIt sees the email, the HubSpot context, the sheet's dates and the team's playbook from Confluence. A rule node then checks every date in the draft against the sheet.",
+        "height": 900,
+        "width": 1060,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1586,
+        -240
+      ],
+      "id": "661aa952-f7fb-442a-adc3-48df5d6d8bbb",
+      "name": "Note: draft"
+    },
+    {
+      "parameters": {
+        "content": "## Human gate\nThe workflow stops at a draft and a task. There is no send step: the adviser edits the draft and sends it from their own inbox.",
+        "height": 900,
+        "width": 640,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2678,
+        -240
+      ],
+      "id": "b15ea8a5-03ea-4189-aca5-0517285c65d0",
+      "name": "Note: gate"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "labelIds": [
+            "INBOX"
+          ],
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9ad550b2-745e-4997-a921-6eb7d9f4947e",
+      "name": "Shared enquiry inbox",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "admCredGmailShared",
+          "name": "Gmail (shared enquiry inbox)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "labelIds": [
+            "INBOX"
+          ],
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        240
+      ],
+      "id": "1c6bed7b-696e-477d-a56b-72d8c8079c98",
+      "name": "Adviser inbox",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "admCredGmailAdviser",
+          "name": "Gmail (adviser inbox)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "playbookPageId",
+              "name": "playbookPageId",
+              "value": "90000001",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        260,
+        0
+      ],
+      "id": "d77ad1e7-d8c9-46d6-ade9-4206583b9c78",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.from.value[0].address }}",
+              "rightValue": "^(no-?reply|mailer-daemon|postmaster)@",
+              "operator": {
+                "type": "string",
+                "operation": "notRegex"
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.headers['auto-submitted'] ?? 'no' }}",
+              "rightValue": "no",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        520,
+        0
+      ],
+      "id": "2fce0a22-00fc-4613-ac09-f5f47c364b10",
+      "name": "Skip automated mail"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "adm01ContactContext"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.from.value[0].address }}",
+            "phone": "",
+            "contactId": "",
+            "now": "={{ $json.date }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contactId",
+              "displayName": "contactId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "now",
+              "displayName": "now",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "858779ee-d9be-49bf-a5f5-7e391288b29e",
+      "name": "Get contact and course context"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1300,
+        0
+      ],
+      "id": "18bff8ae-8d22-4d20-af7d-6ec640d3b929",
+      "name": "Known contact?"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Skip automated mail').item.json.id }}",
+        "labelIds": [
+          "Label_needs_triage"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1300,
+        300
+      ],
+      "id": "c4ec544f-c668-4262-a151-63685a3ca879",
+      "name": "Label for manual triage",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "admCredGmailShared",
+          "name": "Gmail (shared enquiry inbox)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "page": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.playbookPageId }}"
+        },
+        "bodyFormat": "plainText"
+      },
+      "type": "n8n-nodes-base.confluence",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        0
+      ],
+      "id": "9203add3-f2c9-426d-a30b-254117285018",
+      "name": "Get playbook",
+      "credentials": {
+        "confluenceCloudOAuth2Api": {
+          "id": "admCredConfluence",
+          "name": "Confluence"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Enquiry from {{ $('Known contact?').item.json.contact.firstName }}\nSubject: {{ $('Skip automated mail').item.json.subject }}\n\n{{ $('Skip automated mail').item.json.text }}\n\nAdviser: {{ $('Known contact?').item.json.owner.name }}\nWhat HubSpot holds on this person: {{ JSON.stringify($('Known contact?').item.json.contact) }}\nRecent notes: {{ JSON.stringify($('Known contact?').item.json.recentNotes) }}\n\nCurrent course information:\n{{ JSON.stringify($('Known contact?').item.json.cohorts) }}\nUpcoming webinars: {{ JSON.stringify($('Known contact?').item.json.webinars) }}\n\nPlaybook:\n{{ $json.body.plainText.value }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You draft replies to course enquiries for an admissions adviser at a provider of intensive technology courses.\nThe adviser reads and edits every draft before anything is sent. You never send anything.\nRules:\n1. Use only the dates, cutoffs, prices and webinars given under \"Current course information\". If the answer is not there, say the adviser will confirm it and offer a consultation call.\n2. Follow the playbook for tone, price and payment plans.\n3. Never promise a place, a discount or an outcome.\n4. Write every date in full as day month year, for example 2 November 2026.\n5. Plain text, under 180 words, signed with the adviser's first name."
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1924,
+        0
+      ],
+      "id": "5ddb9587-e036-4dc7-a3c3-2ce966c080de",
+      "name": "Draft reply",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-6-luna"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1976,
+        260
+      ],
+      "id": "07652968-434e-4eee-a88d-d84e02fa731f",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "admCredOpenAi",
+          "name": "OpenAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rule node. Every date the draft gives must be a start date, an application\n// cutoff or a webinar date in the bundle the model was given. Anything else is\n// flagged for the adviser. The draft itself is never changed or held back.\n// Dates are read only when written in full, which the prompt requires.\nconst MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];\nconst FULL_DATE = /\\b(\\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) (\\d{4})\\b/gi;\nconst iso = (d, m, y) => y + '-' + String(MONTHS.indexOf(m.toLowerCase()) + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');\n\nconst bundles = $('Known contact?').all();\nconst emails = $('Skip automated mail').all();\nreturn $input.all().map((item, i) => {\n  const bundle = bundles[i].json;\n  const email = emails.find((e) => e.json.from.value[0].address === bundle.contact.email).json;\n  const allowed = new Set([...bundle.cohorts.flatMap((c) => [c.startDate, c.applicationCutoff]), ...bundle.webinars.map((w) => w.date)]);\n  const datesMentioned = [...new Set([...item.json.text.matchAll(FULL_DATE)].map((m) => iso(m[1], m[2], m[3])))];\n  const unknownDates = datesMentioned.filter((d) => !allowed.has(d));\n  return {\n    json: { contactId: bundle.contact.id, ownerId: bundle.owner.id, subject: email.subject, receivedAt: email.date, draft: item.json.text, datesMentioned, unknownDates, datesOk: unknownDates.length === 0 },\n    pairedItem: i,\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2314,
+        0
+      ],
+      "id": "686f0945-f67d-4d82-a9da-3d6b62685815",
+      "name": "Check dates against the sheet"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.hubapi.com/crm/v3/objects/notes",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: { hs_timestamp: $json.receivedAt, hubspot_owner_id: $json.ownerId, hs_note_body: ($json.datesOk ? '' : '<p><strong>CHECK DATES before sending. Not in the course sheet: ' + $json.unknownDates.join(', ') + '</strong></p>') + '<p><strong>Draft reply, not sent.</strong> Re: ' + $json.subject + '</p><p>' + $json.draft.replace(/\\n/g, '<br>') + '</p>' }, associations: [{ to: { id: $json.contactId }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 202 }] }] }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2756,
+        0
+      ],
+      "id": "530e777a-4cc2-4809-a276-1f79c4661f72",
+      "name": "Save draft on the contact",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "engagement",
+        "type": "task",
+        "dueDate": "={{ $('Check dates against the sheet').item.json.receivedAt }}",
+        "metadata": {
+          "body": "A draft reply is saved as a note on this contact. Edit it, then send it from your own inbox.",
+          "forObjectType": "CONTACT",
+          "status": "NOT_STARTED",
+          "subject": "={{ 'Review and send enquiry reply: ' + $('Check dates against the sheet').item.json.subject }}"
+        },
+        "additionalFields": {
+          "associations": {
+            "contactIds": "={{ $('Check dates against the sheet').item.json.contactId }}",
+            "ownerId": "={{ $('Check dates against the sheet').item.json.ownerId }}"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        3016,
+        0
+      ],
+      "id": "91f59d7b-62d5-4476-aa10-f8bc9a606ff4",
+      "name": "Create review task for owner",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Shared enquiry inbox": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Adviser inbox": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Skip automated mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip automated mail": {
+      "main": [
+        [
+          {
+            "node": "Get contact and course context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get contact and course context": {
+      "main": [
+        [
+          {
+            "node": "Known contact?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Known contact?": {
+      "main": [
+        [
+          {
+            "node": "Get playbook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label for manual triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get playbook": {
+      "main": [
+        [
+          {
+            "node": "Draft reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Draft reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft reply": {
+      "main": [
+        [
+          {
+            "node": "Check dates against the sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check dates against the sheet": {
+      "main": [
+        [
+          {
+            "node": "Save draft on the contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save draft on the contact": {
+      "main": [
+        [
+          {
+            "node": "Create review task for owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Shared enquiry inbox": [
+      {
+        "json": {
+          "id": "msg-0001",
+          "threadId": "thr-0001",
+          "labelIds": [
+            "INBOX",
+            "UNREAD"
+          ],
+          "from": {
+            "value": [
+              {
+                "address": "alex.rivera@example.com",
+                "name": "Alex Rivera"
+              }
+            ],
+            "text": "Alex Rivera <alex.rivera@example.com>"
+          },
+          "to": {
+            "value": [
+              {
+                "address": "enquiries@example.org",
+                "name": ""
+              }
+            ],
+            "text": "enquiries@example.org"
+          },
+          "subject": "Part-time Data Science dates",
+          "date": "2026-10-05T21:15:00.000Z",
+          "text": "Hi, I work full time and I'm looking at the part-time Data Science and AI course. When does the next intake start, when do I need to apply by, and how much is it? Thanks, Alex",
+          "headers": {}
+        }
+      },
+      {
+        "json": {
+          "id": "msg-0002",
+          "threadId": "thr-0002",
+          "labelIds": [
+            "INBOX",
+            "UNREAD"
+          ],
+          "from": {
+            "value": [
+              {
+                "address": "jordan.lee@example.net",
+                "name": "Jordan Lee"
+              }
+            ],
+            "text": "Jordan Lee <jordan.lee@example.net>"
+          },
+          "to": {
+            "value": [
+              {
+                "address": "enquiries@example.org",
+                "name": ""
+              }
+            ],
+            "text": "enquiries@example.org"
+          },
+          "subject": "Do you run weekend classes?",
+          "date": "2026-10-05T21:40:00.000Z",
+          "text": "Hello, do any of your courses run at weekends? Jordan",
+          "headers": {}
+        }
+      },
+      {
+        "json": {
+          "id": "msg-0003",
+          "threadId": "thr-0003",
+          "labelIds": [
+            "INBOX",
+            "UNREAD"
+          ],
+          "from": {
+            "value": [
+              {
+                "address": "no-reply@example.org",
+                "name": ""
+              }
+            ],
+            "text": "no-reply@example.org"
+          },
+          "to": {
+            "value": [
+              {
+                "address": "enquiries@example.org",
+                "name": ""
+              }
+            ],
+            "text": "enquiries@example.org"
+          },
+          "subject": "Automatic reply: Out of office",
+          "date": "2026-10-05T21:42:00.000Z",
+          "text": "I am away until Monday.",
+          "headers": {
+            "auto-submitted": "auto-replied"
+          }
+        }
+      },
+      {
+        "json": {
+          "id": "msg-0004",
+          "threadId": "thr-0004",
+          "labelIds": [
+            "INBOX",
+            "UNREAD"
+          ],
+          "from": {
+            "value": [
+              {
+                "address": "sam.chen@example.com",
+                "name": "Sam Chen"
+              }
+            ],
+            "text": "Sam Chen <sam.chen@example.com>"
+          },
+          "to": {
+            "value": [
+              {
+                "address": "enquiries@example.org",
+                "name": ""
+              }
+            ],
+            "text": "enquiries@example.org"
+          },
+          "subject": "Software Engineering start date",
+          "date": "2026-10-05T22:05:00.000Z",
+          "text": "Hi, when does the next part-time Software Engineering course start? Sam",
+          "headers": {}
+        }
+      }
+    ],
+    "Adviser inbox": [
+      {
+        "json": {
+          "id": "msg-0001",
+          "threadId": "thr-0001",
+          "labelIds": [
+            "INBOX",
+            "UNREAD"
+          ],
+          "from": {
+            "value": [
+              {
+                "address": "alex.rivera@example.com",
+                "name": "Alex Rivera"
+              }
+            ],
+            "text": "Alex Rivera <alex.rivera@example.com>"
+          },
+          "to": {
+            "value": [
+              {
+                "address": "enquiries@example.org",
+                "name": ""
+              }
+            ],
+            "text": "enquiries@example.org"
+          },
+          "subject": "Part-time Data Science dates",
+          "date": "2026-10-05T21:15:00.000Z",
+          "text": "Hi, I work full time and I'm looking at the part-time Data Science and AI course. When does the next intake start, when do I need to apply by, and how much is it? Thanks, Alex",
+          "headers": {}
+        }
+      },
+      {
+        "json": {
+          "id": "msg-0002",
+          "threadId": "thr-0002",
+          "labelIds": [
+            "INBOX",
+            "UNREAD"
+          ],
+          "from": {
+            "value": [
+              {
+                "address": "jordan.lee@example.net",
+                "name": "Jordan Lee"
+              }
+            ],
+            "text": "Jordan Lee <jordan.lee@example.net>"
+          },
+          "to": {
+            "value": [
+              {
+                "address": "enquiries@example.org",
+                "name": ""
+              }
+            ],
+            "text": "enquiries@example.org"
+          },
+          "subject": "Do you run weekend classes?",
+          "date": "2026-10-05T21:40:00.000Z",
+          "text": "Hello, do any of your courses run at weekends? Jordan",
+          "headers": {}
+        }
+      },
+      {
+        "json": {
+          "id": "msg-0003",
+          "threadId": "thr-0003",
+          "labelIds": [
+            "INBOX",
+            "UNREAD"
+          ],
+          "from": {
+            "value": [
+              {
+                "address": "no-reply@example.org",
+                "name": ""
+              }
+            ],
+            "text": "no-reply@example.org"
+          },
+          "to": {
+            "value": [
+              {
+                "address": "enquiries@example.org",
+                "name": ""
+              }
+            ],
+            "text": "enquiries@example.org"
+          },
+          "subject": "Automatic reply: Out of office",
+          "date": "2026-10-05T21:42:00.000Z",
+          "text": "I am away until Monday.",
+          "headers": {
+            "auto-submitted": "auto-replied"
+          }
+        }
+      },
+      {
+        "json": {
+          "id": "msg-0004",
+          "threadId": "thr-0004",
+          "labelIds": [
+            "INBOX",
+            "UNREAD"
+          ],
+          "from": {
+            "value": [
+              {
+                "address": "sam.chen@example.com",
+                "name": "Sam Chen"
+              }
+            ],
+            "text": "Sam Chen <sam.chen@example.com>"
+          },
+          "to": {
+            "value": [
+              {
+                "address": "enquiries@example.org",
+                "name": ""
+              }
+            ],
+            "text": "enquiries@example.org"
+          },
+          "subject": "Software Engineering start date",
+          "date": "2026-10-05T22:05:00.000Z",
+          "text": "Hi, when does the next part-time Software Engineering course start? Sam",
+          "headers": {}
+        }
+      }
+    ],
+    "Get contact and course context": [
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "101",
+            "email": "alex.rivera@example.com",
+            "firstName": "Alex",
+            "lastName": "Rivera",
+            "phone": "+12025550143",
+            "programme": "data_science_ai",
+            "region": "au",
+            "studyMode": "part_time",
+            "leadStatus": "WARM",
+            "entryRoute": "standard",
+            "cohortStartDate": null,
+            "paymentPlan": null
+          },
+          "owner": {
+            "id": "7003",
+            "name": "Casey Ward",
+            "email": "casey.ward@example.org"
+          },
+          "recentNotes": [
+            {
+              "at": "2026-09-22T02:10:00.000Z",
+              "text": "Asked about part-time workload alongside a full-time job."
+            },
+            {
+              "at": "2026-09-15T23:30:00.000Z",
+              "text": "Attended the September data careers webinar."
+            }
+          ],
+          "cohorts": [
+            {
+              "programme": "data_science_ai",
+              "partner": "Partner University A",
+              "region": "au",
+              "studyMode": "part_time",
+              "delivery": "remote",
+              "startDate": "2026-11-02",
+              "applicationCutoff": "2026-10-23",
+              "price": 14500
+            },
+            {
+              "programme": "data_science_ai",
+              "partner": "Partner University A",
+              "region": "au",
+              "studyMode": "part_time",
+              "delivery": "remote",
+              "startDate": "2027-02-01",
+              "applicationCutoff": "2027-01-22",
+              "price": 14500
+            }
+          ],
+          "webinars": [
+            {
+              "id": "W1",
+              "title": "Careers in data: what the first year looks like",
+              "date": "2026-10-14",
+              "time": "18:00",
+              "timezone": "Australia/Sydney"
+            },
+            {
+              "id": "W3",
+              "title": "Ask an adviser: part-time study",
+              "date": "2026-10-21",
+              "time": "19:00",
+              "timezone": "Australia/Sydney"
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "found": false,
+          "lookedUp": "jordan.lee@example.net"
+        }
+      },
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "104",
+            "email": "sam.chen@example.com",
+            "firstName": "Sam",
+            "lastName": "Chen",
+            "phone": "+14155550162",
+            "programme": "software_engineering",
+            "region": "us",
+            "studyMode": "part_time",
+            "leadStatus": "OPEN",
+            "entryRoute": "standard",
+            "cohortStartDate": null,
+            "paymentPlan": null
+          },
+          "owner": {
+            "id": "7004",
+            "name": "Devon Hart",
+            "email": "devon.hart@example.org"
+          },
+          "recentNotes": [],
+          "cohorts": [
+            {
+              "programme": "software_engineering",
+              "partner": "Partner University A",
+              "region": "us",
+              "studyMode": "part_time",
+              "delivery": "remote",
+              "startDate": "2026-12-07",
+              "applicationCutoff": "2026-11-27",
+              "price": 15000
+            }
+          ],
+          "webinars": [
+            {
+              "id": "W3",
+              "title": "Ask an adviser: part-time study",
+              "date": "2026-10-21",
+              "time": "19:00",
+              "timezone": "Australia/Sydney"
+            }
+          ]
+        }
+      }
+    ],
+    "Label for manual triage": [
+      {
+        "json": {
+          "id": "msg-0002",
+          "threadId": "thr-0002",
+          "labelIds": [
+            "INBOX",
+            "UNREAD",
+            "Label_needs_triage"
+          ]
+        }
+      }
+    ],
+    "Get playbook": [
+      {
+        "json": {
+          "id": "90000001",
+          "status": "current",
+          "title": "Enquiry reply playbook",
+          "spaceId": "65001",
+          "version": {
+            "number": 7,
+            "createdAt": "2026-09-18T03:12:00.000Z"
+          },
+          "body": {
+            "plainText": {
+              "representation": "plain_text",
+              "value": "Enquiry reply playbook\n\nHow we answer\nWrite like a person who has read the enquiry. Answer the question that was asked in the first two sentences, then offer one next step. Keep it under 180 words.\n\nWhen someone asks for the full course outline\nSend the one-page summary, not the full outline. People who ask for the outline usually want to know whether the course fits their week. Offer a consultation call so an adviser can walk through the timetable with them.\n\nWhen someone asks about dates\nGive the next start date and the application cutoff for their programme and region, from the course sheet. If there is a later intake, mention it in one line. Never give a date from memory.\n\nWhen someone asks about price\nState the course fee as it appears on the course sheet. Then say that payment plans are available and that the adviser will go through them on a call. Do not quote instalment amounts in an email.\n\nPayment plans\nThere are three: pay upfront, six instalments, or twelve instalments. The plan is agreed in the consultation and written into the student agreement.\n\nEntry requirements\nThe standard route needs a degree. Applicants without one can take the alternative route by completing the designated free preparatory courses first. Do not describe this as an assessment.\n\nWebinars\nIf a webinar for their programme is coming up, mention the next one with its date.\n\nWhat we never do\nPromise a place, a discount or a job outcome. Guess a date or a price. Send anything the adviser has not read."
+            }
+          }
+        }
+      },
+      {
+        "json": {
+          "id": "90000001",
+          "status": "current",
+          "title": "Enquiry reply playbook",
+          "spaceId": "65001",
+          "version": {
+            "number": 7,
+            "createdAt": "2026-09-18T03:12:00.000Z"
+          },
+          "body": {
+            "plainText": {
+              "representation": "plain_text",
+              "value": "Enquiry reply playbook\n\nHow we answer\nWrite like a person who has read the enquiry. Answer the question that was asked in the first two sentences, then offer one next step. Keep it under 180 words.\n\nWhen someone asks for the full course outline\nSend the one-page summary, not the full outline. People who ask for the outline usually want to know whether the course fits their week. Offer a consultation call so an adviser can walk through the timetable with them.\n\nWhen someone asks about dates\nGive the next start date and the application cutoff for their programme and region, from the course sheet. If there is a later intake, mention it in one line. Never give a date from memory.\n\nWhen someone asks about price\nState the course fee as it appears on the course sheet. Then say that payment plans are available and that the adviser will go through them on a call. Do not quote instalment amounts in an email.\n\nPayment plans\nThere are three: pay upfront, six instalments, or twelve instalments. The plan is agreed in the consultation and written into the student agreement.\n\nEntry requirements\nThe standard route needs a degree. Applicants without one can take the alternative route by completing the designated free preparatory courses first. Do not describe this as an assessment.\n\nWebinars\nIf a webinar for their programme is coming up, mention the next one with its date.\n\nWhat we never do\nPromise a place, a discount or a job outcome. Guess a date or a price. Send anything the adviser has not read."
+            }
+          }
+        }
+      }
+    ],
+    "Draft reply": [
+      {
+        "json": {
+          "text": "Hi Alex,\n\nThanks for getting in touch. The next part-time Data Science and AI intake starts on 2 November 2026, and applications close on 23 October 2026. The course fee is 14,500. Payment plans are available, and I can go through them with you on a call.\n\nAs you work full time, our webinar on 14 October 2026 may help. It covers what the first year looks like.\n\nWould a short call this week suit you?\n\nCasey"
+        }
+      },
+      {
+        "json": {
+          "text": "Hi Sam,\n\nThanks for your question. The next part-time Software Engineering intake starts on 9 November 2026. Applications close on 27/11/2026.\n\nWould you like a call to go through the timetable?\n\nDevon"
+        }
+      }
+    ],
+    "Save draft on the contact": [
+      {
+        "json": {
+          "id": "9301",
+          "properties": {
+            "hs_timestamp": "2026-10-05T21:15:00.000Z",
+            "hubspot_owner_id": "7003"
+          },
+          "createdAt": "2026-10-05T21:15:00.000Z",
+          "archived": false
+        }
+      },
+      {
+        "json": {
+          "id": "9302",
+          "properties": {
+            "hs_timestamp": "2026-10-05T22:05:00.000Z",
+            "hubspot_owner_id": "7004"
+          },
+          "createdAt": "2026-10-05T22:05:00.000Z",
+          "archived": false
+        }
+      }
+    ],
+    "Create review task for owner": [
+      {
+        "json": {
+          "engagement": {
+            "id": 9401,
+            "type": "TASK",
+            "ownerId": 7003
+          },
+          "associations": {
+            "contactIds": [
+              101
+            ]
+          },
+          "metadata": {
+            "subject": "Review and send enquiry reply: Part-time Data Science dates",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      },
+      {
+        "json": {
+          "engagement": {
+            "id": 9402,
+            "type": "TASK",
+            "ownerId": 7004
+          },
+          "associations": {
+            "contactIds": [
+              104
+            ]
+          },
+          "metadata": {
+            "subject": "Review and send enquiry reply: Software Engineering start date",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "adm09ErrorHandler"
+  }
+}
