@@ -14,6 +14,10 @@ data — one derives from a corpus of customer call transcripts that will
 never be published, the other from copyrighted source PDFs. Both run on
 synthetic fixtures generated in-repo.
 
+Exhibit 20 is a second exception. Its original workflows are employer-owned
+and contain customer data, so it is rebuilt from the documented design and
+runs on synthetic data.
+
 Portfolio hub: https://bart.fridai.dev
 
 | # | Exhibit | Demonstrates |
@@ -37,3 +41,4 @@ Portfolio hub: https://bart.fridai.dev
 | 17 | Realtime voice agent | OpenAI Realtime/WebRTC, Gemini Live/WebSockets, streamed PCM audio, interruption, transcription and short-lived session credentials |
 | 18 | Consent-gated agent actions | draft-only tools, explicit confirmation, signed authorization, idempotency and durable per-session limits |
 | 19 | Private context isolation | hashed bearer exchange, signed sessions, safe projections, expiry and revocation |
+| 20 | n8n admissions automation (rebuilt) | event-driven n8n workflows, shared sub-workflow, human approval gates, credential-free pinned runs |
