@@ -4,8 +4,8 @@
 set -u
 
 # Exhibit 20 is rebuilt on synthetic data and names its vendors on purpose.
-# It is exempt from the OUTSIDE_REBUILD patterns only, and in exchange must
-# pass the two positive checks further down. Every other pattern applies to it.
+# It is exempt from the OUTSIDE_REBUILD pattern only, and in exchange its phone
+# numbers must pass the positive check further down. Every other rule applies to it.
 REBUILD_DIR='20-n8n-admissions-automation'
 
 # Client names, internal codenames, product concepts, credentials.
@@ -19,21 +19,25 @@ PATTERNS="$PATTERNS"'|institute of data'
 # trunk-prefixed form.
 PATTERNS="$PATTERNS"'|\+?6[14][0-9]{8,10}|\b0[24][0-9]{7,9}\b'
 
-# Vendor name attached to that same source data, plus any email address.
-# Waived inside the rebuild, which is checked more strictly below.
-OUTSIDE_REBUILD='dialpad|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+# Vendor name attached to that same source data. Waived inside the rebuild.
+OUTSIDE_REBUILD='dialpad'
+
+# Any email address, in any folder, must sit on a domain reserved for examples,
+# so it cannot belong to a real person.
+EMAIL='[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+RESERVED='@example\.(com|org|net|test)$'
 
 # Screenshots cannot be scanned as text. They are rendered from the same
 # synthetic data as the files beside them and are checked by eye.
 MATCHES=$(grep -riE "$PATTERNS" --exclude-dir=.git --exclude=scan.sh --exclude='*.png' . || true)
 OUTSIDE_MATCHES=$(grep -riE "$OUTSIDE_REBUILD" --exclude-dir=.git --exclude-dir="$REBUILD_DIR" --exclude=scan.sh --exclude='*.png' . || true)
 
-# Inside the rebuild every address must sit on a reserved example domain and
-# every phone number in the range reserved for fiction (+1 xxx 555 01xx).
-BAD_EMAILS=''
+BAD_EMAILS=$(grep -rnoE "$EMAIL" --exclude-dir=.git --exclude=scan.sh --exclude='*.png' . | grep -viE "$RESERVED" || true)
+
+# Inside the rebuild every phone number must be in the range reserved for
+# fiction (+1 xxx 555 01xx).
 BAD_PHONES=''
 if [ -d "$REBUILD_DIR" ]; then
-  BAD_EMAILS=$(grep -rhoE --exclude='*.png' '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' "$REBUILD_DIR" | grep -viE '@example\.(com|org|net)$' | sort -u || true)
   BAD_PHONES=$(grep -rhoE --exclude='*.png' '\+[0-9][0-9 ().-]{6,18}[0-9]' "$REBUILD_DIR" | tr -d ' ().-' | grep -vE '^\+1[0-9]{3}55501[0-9]{2}$' | sort -u || true)
 fi
 
@@ -49,7 +53,7 @@ if [ -n "$MATCHES$OUTSIDE_MATCHES" ]; then
   FAILED=1
 fi
 if [ -n "$BAD_EMAILS" ]; then
-  echo "ADDRESSES IN $REBUILD_DIR NOT ON AN EXAMPLE DOMAIN:"
+  echo "ADDRESSES NOT ON A RESERVED EXAMPLE DOMAIN:"
   echo "$BAD_EMAILS"
   FAILED=1
 fi

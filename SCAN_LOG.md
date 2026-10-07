@@ -10,3 +10,5 @@ clean — exhibit 17 realtime voice agent
 clean — exhibit 18 consent-gated agent actions
 ]633;E;date;a4356e6c-aea9-43aa-a72b-dac40e804fef]633;CTue Aug  4 15:15:42 +04 2026
 clean — exhibit 19 private context isolation
+Wed Oct  7 18:37:28 +07 2026
+clean — exhibit 20 n8n admissions automation (workflows 01, 02, 08, 09)
