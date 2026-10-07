@@ -5,7 +5,7 @@
     {
       "parameters": {
         "content": "## 1. The adviser confirms the enrolment\nThis starts only when a person sets the contact as confirmed in HubSpot. A rule node then builds the enrolment record from the agreed start date, the payment plan and the fee on the course sheet.",
-        "height": 760,
+        "height": 680,
         "width": 1340,
         "color": 5
       },
@@ -21,7 +21,7 @@
     {
       "parameters": {
         "content": "## 2. Prepare everything, send nothing\nThe agreement is a DocuSign draft, the invoice a Xero draft, and the handover a Google Doc written from the adviser's notes. Nothing has reached the student yet.",
-        "height": 760,
+        "height": 680,
         "width": 1940,
         "color": 4
       },
@@ -37,15 +37,15 @@
     {
       "parameters": {
         "content": "## 3. Human gate\nThe adviser checks the documents and the payment terms. The workflow waits here for approve or send back.",
-        "height": 900,
-        "width": 640,
+        "height": 720,
+        "width": 600,
         "color": 2
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        26,
-        460
+        213,
+        480
       ],
       "id": "0444162d-c78b-4291-a83c-d8e020886b8a",
       "name": "Note: gate"
@@ -53,15 +53,15 @@
     {
       "parameters": {
         "content": "## 4. After approval\nThe agreement goes out for signature, the student joins the register and the cohort calendar, and Student Services receive the contact with the handover note. A send-back creates one task and stops.",
-        "height": 900,
-        "width": 1680,
+        "height": 720,
+        "width": 1620,
         "color": 3
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        676,
-        460
+        819,
+        480
       ],
       "id": "593b3541-4152-4eaf-afce-fd46e314695f",
       "name": "Note: handover"
@@ -530,11 +530,11 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        130,
-        700
+        234,
+        720
       ],
-      "id": "48773c8f-2241-4f84-a339-7679e117ed90",
-      "name": "Ask adviser to check documents and payment terms",
+      "id": "77e595d1-b37c-4287-a62e-0c1c3a795901",
+      "name": "Adviser checks documents and terms",
       "credentials": {
         "gmailOAuth2": {
           "id": "admCredGmailShared",
@@ -570,8 +570,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        442,
-        700
+        546,
+        720
       ],
       "id": "8b270adc-02a6-42f4-a982-74f524fb91d6",
       "name": "Approved?"
@@ -598,7 +598,7 @@
       "type": "n8n-nodes-base.hubspot",
       "typeVersion": 2.2,
       "position": [
-        780,
+        884,
         1000
       ],
       "id": "b887d32c-d163-4ca9-ad77-ad2fd5143bdf",
@@ -624,8 +624,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        780,
-        700
+        884,
+        720
       ],
       "id": "ff1f6896-ac45-4d24-ae6e-2ece459e6a76",
       "name": "Send agreement for signature",
@@ -777,8 +777,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        1040,
-        700
+        1144,
+        720
       ],
       "id": "85c75c91-b1d7-4730-ac0b-fa36c32f7be0",
       "name": "Add to student register",
@@ -806,8 +806,8 @@
       "type": "n8n-nodes-base.googleCalendar",
       "typeVersion": 1.3,
       "position": [
-        1300,
-        700
+        1404,
+        720
       ],
       "id": "e5f18476-1b8e-4d3e-aff9-6ead4e740ab9",
       "name": "Add cohort start to calendar",
@@ -838,8 +838,8 @@
       "type": "n8n-nodes-base.hubspot",
       "typeVersion": 2.2,
       "position": [
-        1560,
-        700
+        1664,
+        720
       ],
       "id": "56e9861b-97e8-41c7-a0e2-a0bfabd59b56",
       "name": "Mark contact as student",
@@ -864,8 +864,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1820,
-        700
+        1924,
+        720
       ],
       "id": "b8f289d6-1da9-4b0a-acc2-60299c39e5d4",
       "name": "Add handover note",
@@ -901,8 +901,8 @@
       "type": "n8n-nodes-base.hubspot",
       "typeVersion": 2.2,
       "position": [
-        2080,
-        700
+        2184,
+        720
       ],
       "id": "0f811771-eff4-4d88-af3e-72bf957d2320",
       "name": "Create task for Student Services",
@@ -1051,14 +1051,14 @@
       "main": [
         [
           {
-            "node": "Ask adviser to check documents and payment terms",
+            "node": "Adviser checks documents and terms",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Ask adviser to check documents and payment terms": {
+    "Adviser checks documents and terms": {
       "main": [
         [
           {
@@ -1456,7 +1456,7 @@
         }
       }
     ],
-    "Ask adviser to check documents and payment terms": [
+    "Adviser checks documents and terms": [
       {
         "json": {
           "data": {

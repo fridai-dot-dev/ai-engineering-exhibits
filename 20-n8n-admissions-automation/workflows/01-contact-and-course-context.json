@@ -5,7 +5,7 @@
     {
       "parameters": {
         "content": "## 1. Who is this, and who looks after them?\nEvery other workflow starts here. It is called once per person with an email address, a phone number or a HubSpot ID.",
-        "height": 620,
+        "height": 700,
         "width": 1100,
         "color": 5
       },
@@ -21,8 +21,8 @@
     {
       "parameters": {
         "content": "## 2. What can we offer them today?\nDates, cutoffs, prices and webinars come from the sheet the team maintains. The rule node keeps only what is still open for this person's programme and region.",
-        "height": 620,
-        "width": 1080,
+        "height": 700,
+        "width": 1340,
         "color": 4
       },
       "type": "n8n-nodes-base.stickyNote",
