@@ -97,6 +97,15 @@ fs.mkdirSync(home, { recursive: true })
 // The task-runner broker gets its own port so a second local n8n does not collide with this one.
 const env = { ...process.env, N8N_USER_FOLDER: home, N8N_PORT: PORT, N8N_RUNNERS_BROKER_PORT: String(Number(PORT) + 1000), N8N_DIAGNOSTICS_ENABLED: 'false', N8N_VERSION_NOTIFICATIONS_ENABLED: 'false', N8N_SECURE_COOKIE: 'false' }
 const cli = (...args) => spawnSync(BIN[0], [...BIN.slice(1), ...args], { env, encoding: 'utf8' })
+// For commands that run while the server is up. Blocking the event loop for
+// longer than n8n's five-second keep-alive would leave the next request on a
+// connection the server has already closed.
+const cliAsync = (...args) => new Promise((resolve) => {
+  const child = spawn(BIN[0], [...BIN.slice(1), ...args], { env, stdio: ['ignore', 'pipe', 'pipe'] })
+  let output = ''
+  for (const stream of [child.stdout, child.stderr]) stream.on('data', (chunk) => { output += chunk })
+  child.once('exit', (status) => resolve({ status, output }))
+})
 
 const version = cli('--version').stdout.trim().split('\n').pop()
 if (version !== plan.n8n && process.env.ALLOW_VERSION_DRIFT !== '1') {
@@ -104,7 +113,17 @@ if (version !== plan.n8n && process.env.ALLOW_VERSION_DRIFT !== '1') {
   process.exit(1)
 }
 
-const server = spawn(BIN[0], [...BIN.slice(1), 'start'], { env, stdio: 'ignore' })
+// Keep the tail of n8n's own output so a failure can say what the server was doing.
+const serverLog = []
+let serverExit = null
+const server = spawn(BIN[0], [...BIN.slice(1), 'start'], { env, stdio: ['ignore', 'pipe', 'pipe'] })
+for (const stream of [server.stdout, server.stderr]) {
+  stream.on('data', (chunk) => {
+    serverLog.push(...String(chunk).split('\n').filter(Boolean))
+    serverLog.splice(0, Math.max(0, serverLog.length - 30))
+  })
+}
+server.once('exit', (code, signal) => { serverExit = { code, signal } })
 const stop = async () => {
   const exited = new Promise((resolve) => server.once('exit', resolve))
   server.kill('SIGTERM')
@@ -129,8 +148,8 @@ try {
   }
   if (!cookie) throw new Error('n8n did not become ready within ten minutes')
 
-  const imported = cli('import:workflow', '--separate', `--input=${path.join(ROOT, 'workflows')}`)
-  if (imported.status !== 0) throw new Error(`import failed: ${imported.stdout}${imported.stderr}`)
+  const imported = await cliAsync('import:workflow', '--separate', `--input=${path.join(ROOT, 'workflows')}`)
+  if (imported.status !== 0) throw new Error(`import failed: ${imported.output}`)
 
   const headers = { ...json, cookie }
   const api = async (p, init) => (await (await fetch(`${BASE}${p}`, { ...init, headers })).json()).data
@@ -164,7 +183,11 @@ try {
     console.log(`${w.file}: ${w.runs.length} run(s), ${[...ran].filter((name) => runnable.some((n) => n.name === name)).length}/${runnable.length} nodes executed`)
   }
 } catch (error) {
-  failures.push(error.message)
+  const cause = error.cause ? ` (${error.cause.code ?? error.cause.message})` : ''
+  const died = serverExit ? `; n8n had already exited with code ${serverExit.code}, signal ${serverExit.signal}` : ''
+  failures.push(`${error.message}${cause}${died}`)
+  console.error('Last output from n8n:')
+  for (const line of serverLog) console.error(`  | ${line}`)
 } finally {
   await stop()
 }
