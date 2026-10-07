@@ -109,6 +109,7 @@ const cliAsync = (...args) => new Promise((resolve) => {
 
 const version = cli('--version').stdout.trim().split('\n').pop()
 if (version !== plan.n8n && process.env.ALLOW_VERSION_DRIFT !== '1') {
+  if (!process.env.VERIFY_HOME) fs.rmSync(home, { recursive: true, force: true })
   console.error(`FAIL: n8n ${version} is not the pinned ${plan.n8n}. Set ALLOW_VERSION_DRIFT=1 to try anyway.`)
   process.exit(1)
 }
@@ -116,7 +117,9 @@ if (version !== plan.n8n && process.env.ALLOW_VERSION_DRIFT !== '1') {
 // Keep the tail of n8n's own output so a failure can say what the server was doing.
 const serverLog = []
 let serverExit = null
-const server = spawn(BIN[0], [...BIN.slice(1), 'start'], { env, stdio: ['ignore', 'pipe', 'pipe'] })
+// Its own process group, because a launcher such as npx does not pass signals
+// on to the n8n it started; stopping the group stops both.
+const server = spawn(BIN[0], [...BIN.slice(1), 'start'], { env, stdio: ['ignore', 'pipe', 'pipe'], detached: true })
 for (const stream of [server.stdout, server.stderr]) {
   stream.on('data', (chunk) => {
     serverLog.push(...String(chunk).split('\n').filter(Boolean))
@@ -124,11 +127,34 @@ for (const stream of [server.stdout, server.stderr]) {
   })
 }
 server.once('exit', (code, signal) => { serverExit = { code, signal } })
+const signalServer = (signal) => {
+  try {
+    process.kill(-server.pid, signal)
+  } catch {
+    server.kill(signal) // no process groups on this platform, or the group has already gone
+  }
+}
+const listening = async () => {
+  try {
+    await fetch(`${BASE}/healthz`)
+    return true
+  } catch {
+    return false
+  }
+}
 const stop = async () => {
-  const exited = new Promise((resolve) => server.once('exit', resolve))
-  server.kill('SIGTERM')
-  await Promise.race([exited, sleep(15000)])
-  if (!process.env.VERIFY_HOME) fs.rmSync(home, { recursive: true, force: true })
+  signalServer('SIGTERM')
+  // n8n allows itself 30 seconds to shut down.
+  for (let i = 0; i < 45 && (await listening()); i++) await sleep(1000)
+  if (await listening()) signalServer('SIGKILL')
+  for (const stream of [server.stdout, server.stderr]) stream.destroy()
+  if (!process.env.VERIFY_HOME) fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 })
+}
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, async () => {
+    await stop()
+    process.exit(130)
+  })
 }
 
 try {
@@ -198,3 +224,4 @@ if (failures.length) {
   process.exit(1)
 }
 console.log(`PASS: ${workflows.length} workflow(s) on n8n ${version}`)
+process.exit(0)
