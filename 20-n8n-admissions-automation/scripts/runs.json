@@ -2,6 +2,7 @@
   "n8n": "2.42.3",
   "contextShape": "01-build-context-bundle.json",
   "workflows": [
-    { "file": "09-error-handler.json", "errorHandler": true, "runs": ["Error Trigger"], "expect": { "Build alert": "09-build-alert.json" } }
+    {"file": "09-error-handler.json", "errorHandler": true, "runs": ["Error Trigger"], "expect": {"Build alert": "09-build-alert.json"}},
+    {"file": "01-contact-and-course-context.json", "runs": ["When called by another workflow"], "expect": {"Build context bundle": "01-build-context-bundle.json"}, "mustContain": [{"node": "Get owner", "text": "fallbackOwnerId"}]}
   ]
 }

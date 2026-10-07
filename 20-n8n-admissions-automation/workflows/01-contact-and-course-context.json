@@ -1,0 +1,730 @@
+{
+  "id": "adm01ContactContext",
+  "name": "01 Contact and course context",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1. Who is this, and who looks after them?\nEvery other workflow starts here. It is called once per person with an email address, a phone number or a HubSpot ID.",
+        "height": 620,
+        "width": 1100,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -78,
+        -220
+      ],
+      "id": "9cfe11bc-9a69-42d3-a462-d867297c2131",
+      "name": "Note: who is this"
+    },
+    {
+      "parameters": {
+        "content": "## 2. What can we offer them today?\nDates, cutoffs, prices and webinars come from the sheet the team maintains. The rule node keeps only what is still open for this person's programme and region.",
+        "height": 620,
+        "width": 1080,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1066,
+        -220
+      ],
+      "id": "22682a9a-13cf-428c-a390-a4e23854cd34",
+      "name": "Note: what is current"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "email"
+            },
+            {
+              "name": "phone"
+            },
+            {
+              "name": "contactId"
+            },
+            {
+              "name": "now"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f77405ac-e51d-4d58-a72d-1b0bc7baceba",
+      "name": "When called by another workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "referenceSheetId",
+              "name": "referenceSheetId",
+              "value": "synthetic-admissions-reference-sheet",
+              "type": "string"
+            },
+            {
+              "id": "fallbackOwnerId",
+              "name": "fallbackOwnerId",
+              "value": "7001",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        260,
+        0
+      ],
+      "id": "1d93f56b-27dc-49a9-ad60-01eba9b41088",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.hubapi.com/crm/v3/objects/contacts/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [{ filters: [{ propertyName: $json.contactId ? 'hs_object_id' : ($json.email ? 'email' : 'phone'), operator: 'EQ', value: $json.contactId || $json.email || $json.phone }] }], properties: [\"email\",\"firstname\",\"lastname\",\"phone\",\"hubspot_owner_id\",\"hs_lead_status\",\"programme_interest\",\"region\",\"study_mode\",\"entry_route\",\"cohort_start_date\",\"payment_plan\"], limit: 1 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        520,
+        0
+      ],
+      "id": "7a7812ad-7eac-4378-adc1-7e0c7f6796e5",
+      "name": "Find contact",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.total }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        780,
+        0
+      ],
+      "id": "d061c732-2ff9-4c8c-a813-0370db65aea2",
+      "name": "Contact found?"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v3/owners/{{ $json.results[0].properties.hubspot_owner_id || $('Config').first().json.fallbackOwnerId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1144,
+        0
+      ],
+      "id": "4f187368-fefd-41db-a571-de40e9e313b4",
+      "name": "Get owner",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.hubapi.com/crm/v3/objects/notes/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [{ filters: [{ propertyName: 'associations.contact', operator: 'EQ', value: $('Contact found?').item.json.results[0].id }] }], sorts: [{ propertyName: 'hs_timestamp', direction: 'DESCENDING' }], properties: ['hs_note_body', 'hs_timestamp'], limit: 5 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1404,
+        0
+      ],
+      "id": "e806be71-6dc7-497d-a994-f61f3d6f9e80",
+      "name": "Get recent notes",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.referenceSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "cohorts"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1664,
+        0
+      ],
+      "id": "6d22332e-ef66-4145-a0f0-3ec08f07792f",
+      "name": "Get current cohorts",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "admCredGoogleSheets",
+          "name": "Google Sheets"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.referenceSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "webinars"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1924,
+        0
+      ],
+      "id": "bde92878-07b2-4175-a397-58599de19f07",
+      "name": "Get upcoming webinars",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "admCredGoogleSheets",
+          "name": "Google Sheets"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rule node. One bundle per matched contact, in request order. It never\n// reads the clock: \"now\" arrives with each request from the calling workflow.\nconst requests = $('When called by another workflow').all();\nconst lookups = $('Find contact').all();\nconst owners = $('Get owner').all();\nconst notes = $('Get recent notes').all();\nconst cohortRows = $('Get current cohorts').all().map((i) => i.json);\nconst webinarRows = $('Get upcoming webinars').all().map((i) => i.json);\n\nconst out = [];\nlet k = 0; // position among matched contacts; owners and notes exist only for those\nlookups.forEach((lookup, i) => {\n  const hit = (lookup.json.results ?? [])[0];\n  if (!hit) return;\n  const p = hit.properties;\n  const today = String(requests[i].json.now).slice(0, 10);\n  const owner = owners[k].json;\n  out.push({\n    json: {\n      found: true,\n      contact: {\n        id: hit.id, email: p.email, firstName: p.firstname, lastName: p.lastname, phone: p.phone,\n        programme: p.programme_interest, region: p.region, studyMode: p.study_mode, leadStatus: p.hs_lead_status,\n        entryRoute: p.entry_route, cohortStartDate: p.cohort_start_date ?? null, paymentPlan: p.payment_plan ?? null,\n      },\n      owner: { id: owner.id, name: owner.firstName + ' ' + owner.lastName, email: owner.email },\n      recentNotes: (notes[k].json.results ?? []).map((n) => ({ at: n.properties.hs_timestamp, text: n.properties.hs_note_body })),\n      cohorts: cohortRows\n        .filter((r) => r.programme === p.programme_interest && r.region === p.region && r.application_cutoff >= today)\n        .sort((a, b) => a.start_date.localeCompare(b.start_date))\n        .map((r) => ({ programme: r.programme, partner: r.partner, region: r.region, studyMode: r.study_mode, delivery: r.delivery, startDate: r.start_date, applicationCutoff: r.application_cutoff, price: r.price })),\n      webinars: webinarRows\n        .filter((w) => w.date >= today && (w.programme === 'all' || w.programme === p.programme_interest))\n        .sort((a, b) => a.date.localeCompare(b.date))\n        .map((w) => ({ id: w.webinar_id, title: w.title, date: w.date, time: w.time, timezone: w.timezone })),\n    },\n    pairedItem: i,\n  });\n  k += 1;\n});\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2236,
+        0
+      ],
+      "id": "c34eaa29-347b-4b8e-a7b1-53946b2ce3b7",
+      "name": "Build context bundle"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "found",
+              "name": "found",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "lookedUp",
+              "name": "lookedUp",
+              "value": "={{ $('When called by another workflow').item.json.email || $('When called by another workflow').item.json.phone || $('When called by another workflow').item.json.contactId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1144,
+        280
+      ],
+      "id": "218a8cf3-7f21-459f-a0df-b67463a4f2e0",
+      "name": "Return no match"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2548,
+        140
+      ],
+      "id": "ca8a71dc-5e96-49c0-ad4d-438d60399cfd",
+      "name": "Return result"
+    }
+  ],
+  "connections": {
+    "When called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Find contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find contact": {
+      "main": [
+        [
+          {
+            "node": "Contact found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contact found?": {
+      "main": [
+        [
+          {
+            "node": "Get owner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return no match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get owner": {
+      "main": [
+        [
+          {
+            "node": "Get recent notes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get recent notes": {
+      "main": [
+        [
+          {
+            "node": "Get current cohorts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get current cohorts": {
+      "main": [
+        [
+          {
+            "node": "Get upcoming webinars",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get upcoming webinars": {
+      "main": [
+        [
+          {
+            "node": "Build context bundle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build context bundle": {
+      "main": [
+        [
+          {
+            "node": "Return result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return no match": {
+      "main": [
+        [
+          {
+            "node": "Return result",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "When called by another workflow": [
+      {
+        "json": {
+          "email": "alex.rivera@example.com",
+          "phone": "",
+          "contactId": "",
+          "now": "2026-10-05T21:15:00.000Z"
+        }
+      },
+      {
+        "json": {
+          "email": "",
+          "phone": "",
+          "contactId": "102",
+          "now": "2026-10-06T02:00:00.000Z"
+        }
+      },
+      {
+        "json": {
+          "email": "jordan.lee@example.net",
+          "phone": "",
+          "contactId": "",
+          "now": "2026-10-05T21:40:00.000Z"
+        }
+      }
+    ],
+    "Find contact": [
+      {
+        "json": {
+          "total": 1,
+          "results": [
+            {
+              "id": "101",
+              "properties": {
+                "email": "alex.rivera@example.com",
+                "firstname": "Alex",
+                "lastname": "Rivera",
+                "phone": "+12025550143",
+                "hubspot_owner_id": "7003",
+                "hs_lead_status": "WARM",
+                "programme_interest": "data_science_ai",
+                "region": "au",
+                "study_mode": "part_time",
+                "entry_route": "standard",
+                "cohort_start_date": null,
+                "payment_plan": null
+              },
+              "createdAt": "2026-08-11T03:20:00.000Z",
+              "updatedAt": "2026-10-02T04:00:00.000Z",
+              "archived": false
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "total": 1,
+          "results": [
+            {
+              "id": "102",
+              "properties": {
+                "email": "priya.nair@example.com",
+                "firstname": "Priya",
+                "lastname": "Nair",
+                "phone": "+13125550117",
+                "hubspot_owner_id": "7004",
+                "hs_lead_status": "QUALIFIED",
+                "programme_interest": "cyber_security",
+                "region": "sg",
+                "study_mode": "full_time",
+                "entry_route": "standard",
+                "cohort_start_date": "2026-11-30",
+                "payment_plan": "instalments_6"
+              },
+              "createdAt": "2026-08-11T03:20:00.000Z",
+              "updatedAt": "2026-10-02T04:00:00.000Z",
+              "archived": false
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "total": 0,
+          "results": []
+        }
+      }
+    ],
+    "Get owner": [
+      {
+        "json": {
+          "id": "7003",
+          "firstName": "Casey",
+          "lastName": "Ward",
+          "email": "casey.ward@example.org",
+          "userId": 87003,
+          "archived": false
+        }
+      },
+      {
+        "json": {
+          "id": "7004",
+          "firstName": "Devon",
+          "lastName": "Hart",
+          "email": "devon.hart@example.org",
+          "userId": 87004,
+          "archived": false
+        }
+      }
+    ],
+    "Get recent notes": [
+      {
+        "json": {
+          "total": 2,
+          "results": [
+            {
+              "id": "9101",
+              "properties": {
+                "hs_timestamp": "2026-09-22T02:10:00.000Z",
+                "hs_note_body": "Asked about part-time workload alongside a full-time job."
+              }
+            },
+            {
+              "id": "9100",
+              "properties": {
+                "hs_timestamp": "2026-09-15T23:30:00.000Z",
+                "hs_note_body": "Attended the September data careers webinar."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "total": 0,
+          "results": []
+        }
+      }
+    ],
+    "Get current cohorts": [
+      {
+        "json": {
+          "row_number": 2,
+          "programme": "data_science_ai",
+          "partner": "Partner University A",
+          "region": "au",
+          "study_mode": "part_time",
+          "delivery": "remote",
+          "start_date": "2026-11-02",
+          "application_cutoff": "2026-10-23",
+          "price": 14500
+        }
+      },
+      {
+        "json": {
+          "row_number": 3,
+          "programme": "data_science_ai",
+          "partner": "Partner University A",
+          "region": "au",
+          "study_mode": "part_time",
+          "delivery": "remote",
+          "start_date": "2027-02-01",
+          "application_cutoff": "2027-01-22",
+          "price": 14500
+        }
+      },
+      {
+        "json": {
+          "row_number": 4,
+          "programme": "data_science_ai",
+          "partner": "Partner University A",
+          "region": "au",
+          "study_mode": "full_time",
+          "delivery": "in_person",
+          "start_date": "2026-09-07",
+          "application_cutoff": "2026-08-28",
+          "price": 15500
+        }
+      },
+      {
+        "json": {
+          "row_number": 5,
+          "programme": "data_science_ai",
+          "partner": "Partner University A",
+          "region": "au",
+          "study_mode": "part_time",
+          "delivery": "remote",
+          "start_date": "2026-10-12",
+          "application_cutoff": "2026-10-02",
+          "price": 14500
+        }
+      },
+      {
+        "json": {
+          "row_number": 6,
+          "programme": "cyber_security",
+          "partner": "Partner University B",
+          "region": "sg",
+          "study_mode": "full_time",
+          "delivery": "remote",
+          "start_date": "2026-11-30",
+          "application_cutoff": "2026-11-20",
+          "price": 16000
+        }
+      },
+      {
+        "json": {
+          "row_number": 7,
+          "programme": "software_engineering",
+          "partner": "Partner University A",
+          "region": "us",
+          "study_mode": "part_time",
+          "delivery": "remote",
+          "start_date": "2026-12-07",
+          "application_cutoff": "2026-11-27",
+          "price": 15000
+        }
+      },
+      {
+        "json": {
+          "row_number": 8,
+          "programme": "data_science_ai",
+          "partner": "Partner University B",
+          "region": "us",
+          "study_mode": "part_time",
+          "delivery": "remote",
+          "start_date": "2026-11-09",
+          "application_cutoff": "2026-10-30",
+          "price": 13900
+        }
+      },
+      {
+        "json": {
+          "row_number": 9,
+          "programme": "cyber_security",
+          "partner": "Partner University B",
+          "region": "sg",
+          "study_mode": "part_time",
+          "delivery": "remote",
+          "start_date": "2026-10-20",
+          "application_cutoff": "2026-10-06",
+          "price": 15200
+        }
+      }
+    ],
+    "Get upcoming webinars": [
+      {
+        "json": {
+          "row_number": 2,
+          "webinar_id": "W1",
+          "title": "Careers in data: what the first year looks like",
+          "date": "2026-10-14",
+          "time": "18:00",
+          "timezone": "Australia/Sydney",
+          "programme": "data_science_ai"
+        }
+      },
+      {
+        "json": {
+          "row_number": 3,
+          "webinar_id": "W2",
+          "title": "Cyber security entry routes",
+          "date": "2026-09-30",
+          "time": "12:00",
+          "timezone": "Asia/Singapore",
+          "programme": "cyber_security"
+        }
+      },
+      {
+        "json": {
+          "row_number": 4,
+          "webinar_id": "W3",
+          "title": "Ask an adviser: part-time study",
+          "date": "2026-10-21",
+          "time": "19:00",
+          "timezone": "Australia/Sydney",
+          "programme": "all"
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "adm09ErrorHandler"
+  }
+}

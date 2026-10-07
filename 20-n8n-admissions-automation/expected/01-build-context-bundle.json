@@ -1,0 +1,32 @@
+[
+  {
+    "found": true,
+    "contact": { "id": "101", "email": "alex.rivera@example.com", "firstName": "Alex", "lastName": "Rivera", "phone": "+12025550143", "programme": "data_science_ai", "region": "au", "studyMode": "part_time", "leadStatus": "WARM", "entryRoute": "standard", "cohortStartDate": null, "paymentPlan": null },
+    "owner": { "id": "7003", "name": "Casey Ward", "email": "casey.ward@example.org" },
+    "recentNotes": [
+      { "at": "2026-09-22T02:10:00.000Z", "text": "Asked about part-time workload alongside a full-time job." },
+      { "at": "2026-09-15T23:30:00.000Z", "text": "Attended the September data careers webinar." }
+    ],
+    "cohorts": [
+      { "programme": "data_science_ai", "partner": "Partner University A", "region": "au", "studyMode": "part_time", "delivery": "remote", "startDate": "2026-11-02", "applicationCutoff": "2026-10-23", "price": 14500 },
+      { "programme": "data_science_ai", "partner": "Partner University A", "region": "au", "studyMode": "part_time", "delivery": "remote", "startDate": "2027-02-01", "applicationCutoff": "2027-01-22", "price": 14500 }
+    ],
+    "webinars": [
+      { "id": "W1", "title": "Careers in data: what the first year looks like", "date": "2026-10-14", "time": "18:00", "timezone": "Australia/Sydney" },
+      { "id": "W3", "title": "Ask an adviser: part-time study", "date": "2026-10-21", "time": "19:00", "timezone": "Australia/Sydney" }
+    ]
+  },
+  {
+    "found": true,
+    "contact": { "id": "102", "email": "priya.nair@example.com", "firstName": "Priya", "lastName": "Nair", "phone": "+13125550117", "programme": "cyber_security", "region": "sg", "studyMode": "full_time", "leadStatus": "QUALIFIED", "entryRoute": "standard", "cohortStartDate": "2026-11-30", "paymentPlan": "instalments_6" },
+    "owner": { "id": "7004", "name": "Devon Hart", "email": "devon.hart@example.org" },
+    "recentNotes": [],
+    "cohorts": [
+      { "programme": "cyber_security", "partner": "Partner University B", "region": "sg", "studyMode": "part_time", "delivery": "remote", "startDate": "2026-10-20", "applicationCutoff": "2026-10-06", "price": 15200 },
+      { "programme": "cyber_security", "partner": "Partner University B", "region": "sg", "studyMode": "full_time", "delivery": "remote", "startDate": "2026-11-30", "applicationCutoff": "2026-11-20", "price": 16000 }
+    ],
+    "webinars": [
+      { "id": "W3", "title": "Ask an adviser: part-time study", "date": "2026-10-21", "time": "19:00", "timezone": "Australia/Sydney" }
+    ]
+  }
+]
