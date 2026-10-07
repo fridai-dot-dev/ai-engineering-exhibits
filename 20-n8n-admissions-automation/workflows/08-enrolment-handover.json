@@ -1,0 +1,1584 @@
+{
+  "id": "adm08EnrolmentHandover",
+  "name": "08 Enrolment handover",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1. The adviser confirms the enrolment\nThis starts only when a person sets the contact as confirmed in HubSpot. A rule node then builds the enrolment record from the agreed start date, the payment plan and the fee on the course sheet.",
+        "height": 760,
+        "width": 1340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -78,
+        -240
+      ],
+      "id": "ff4f5db6-95c8-4c7f-a66b-1f2906a9ae5d",
+      "name": "Note: start"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Prepare everything, send nothing\nThe agreement is a DocuSign draft, the invoice a Xero draft, and the handover a Google Doc written from the adviser's notes. Nothing has reached the student yet.",
+        "height": 760,
+        "width": 1940,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1274,
+        -240
+      ],
+      "id": "bff1d29e-68be-467e-a33d-4ce8a939ea25",
+      "name": "Note: prepare"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Human gate\nThe adviser checks the documents and the payment terms. The workflow waits here for approve or send back.",
+        "height": 900,
+        "width": 640,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        26,
+        460
+      ],
+      "id": "0444162d-c78b-4291-a83c-d8e020886b8a",
+      "name": "Note: gate"
+    },
+    {
+      "parameters": {
+        "content": "## 4. After approval\nThe agreement goes out for signature, the student joins the register and the cohort calendar, and Student Services receive the contact with the handover note. A send-back creates one task and stops.",
+        "height": 900,
+        "width": 1680,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        676,
+        460
+      ],
+      "id": "593b3541-4152-4eaf-afce-fd46e314695f",
+      "name": "Note: handover"
+    },
+    {
+      "parameters": {
+        "eventsUi": {
+          "eventValues": [
+            {
+              "name": "contact.propertyChange",
+              "property": "enrolment_confirmed"
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspotTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c3556725-8953-416e-a787-70683e354242",
+      "name": "Enrolment confirmed in HubSpot",
+      "credentials": {
+        "hubspotDeveloperApi": {
+          "id": "admCredHubspotDev",
+          "name": "HubSpot developer app"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "docusignBase",
+              "name": "docusignBase",
+              "value": "https://demo.docusign.net/restapi/v2.1/accounts/00000000-0000-4000-8000-000000000001",
+              "type": "string"
+            },
+            {
+              "id": "agreementTemplateId",
+              "name": "agreementTemplateId",
+              "value": "a0000000-0000-4000-8000-0000000000aa",
+              "type": "string"
+            },
+            {
+              "id": "handoverTemplateDocId",
+              "name": "handoverTemplateDocId",
+              "value": "synthetic-handover-template-doc",
+              "type": "string"
+            },
+            {
+              "id": "referenceSheetId",
+              "name": "referenceSheetId",
+              "value": "synthetic-admissions-reference-sheet",
+              "type": "string"
+            },
+            {
+              "id": "xeroOrganizationId",
+              "name": "xeroOrganizationId",
+              "value": "synthetic-xero-organisation",
+              "type": "string"
+            },
+            {
+              "id": "cohortCalendarId",
+              "name": "cohortCalendarId",
+              "value": "cohorts@example.org",
+              "type": "string"
+            },
+            {
+              "id": "studentServicesOwnerId",
+              "name": "studentServicesOwnerId",
+              "value": "7002",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        260,
+        0
+      ],
+      "id": "a24928a7-e8a6-49f2-ae58-05586dd3981f",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.propertyValue }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        520,
+        0
+      ],
+      "id": "f4890e4b-766e-4a4a-a597-dd82c5116d92",
+      "name": "Only when set to true"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "adm01ContactContext"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "",
+            "phone": "",
+            "contactId": "={{ String($json.objectId) }}",
+            "now": "={{ new Date($json.occurredAt).toISOString() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contactId",
+              "displayName": "contactId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "now",
+              "displayName": "now",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        780,
+        0
+      ],
+      "id": "07bab422-024d-46e0-aba8-36b5baba04c7",
+      "name": "Get contact and course context"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rule node. Turns the agreed course and payment plan into the record every\n// later step uses. The fee comes from the course sheet, never from a model.\nconst LABELS = { cyber_security: 'Cyber Security', data_science_ai: 'Data Science & AI', software_engineering: 'Software Engineering' };\nconst INSTALMENTS = { upfront: 0, instalments_6: 6, instalments_12: 12 };\nconst DEPOSIT_RATE = 0.1;\nconst cents = (n) => Math.round(n * 100) / 100;\nconst addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\n// Same day of the month, n months on; the last day when that month is shorter.\nconst addMonths = (iso, n) => {\n  const [y, m, d] = iso.split('-').map(Number);\n  const lastDay = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();\n  return new Date(Date.UTC(y, m - 1 + n, Math.min(d, lastDay))).toISOString().slice(0, 10);\n};\n\nconst events = $('Only when set to true').all();\nreturn $input.all().map((item, i) => {\n  const { contact, owner, cohorts } = item.json;\n  const cohort = cohorts.find((c) => c.startDate === contact.cohortStartDate);\n  if (!cohort) throw new Error('Contact ' + contact.id + ': no open cohort starts on ' + contact.cohortStartDate);\n  if (!(contact.paymentPlan in INSTALMENTS)) throw new Error('Contact ' + contact.id + ': unknown payment plan ' + contact.paymentPlan);\n  const signedOn = new Date(events[i].json.occurredAt).toISOString().slice(0, 10);\n  const count = INSTALMENTS[contact.paymentPlan];\n  const schedule = [];\n  if (count === 0) {\n    schedule.push({ label: 'Full fee', dueDate: addDays(cohort.startDate, -14), amount: cohort.price });\n  } else {\n    const deposit = cents(cohort.price * DEPOSIT_RATE);\n    const each = cents((cohort.price - deposit) / count);\n    schedule.push({ label: 'Deposit', dueDate: signedOn, amount: deposit });\n    for (let n = 0; n < count; n += 1) {\n      const amount = n === count - 1 ? cents(cohort.price - deposit - each * (count - 1)) : each;\n      schedule.push({ label: 'Instalment ' + (n + 1) + ' of ' + count, dueDate: addMonths(cohort.startDate, n), amount });\n    }\n  }\n  return {\n    json: {\n      contactId: contact.id, studentName: contact.firstName + ' ' + contact.lastName, email: contact.email,\n      programme: contact.programme, programmeLabel: LABELS[contact.programme], partner: cohort.partner,\n      studyMode: cohort.studyMode, delivery: cohort.delivery, startDate: cohort.startDate, fee: cohort.price,\n      paymentPlan: contact.paymentPlan, signedOn, schedule, owner,\n    },\n    pairedItem: i,\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "d437bea9-e880-4961-a87f-8aef3d15c058",
+      "name": "Build enrolment record"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.docusignBase }}/envelopes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ templateId: $('Config').first().json.agreementTemplateId, status: 'created', emailSubject: 'Your student agreement', templateRoles: [{ roleName: 'Student', name: $json.studentName, email: $json.email, tabs: { textTabs: [{ tabLabel: 'programme', value: $json.programmeLabel }, { tabLabel: 'start_date', value: $json.startDate }, { tabLabel: 'fee', value: String($json.fee) }, { tabLabel: 'payment_schedule', value: $json.schedule.map((s) => s.label + ': ' + s.amount + ' due ' + s.dueDate).join('; ') }] } }] }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1352,
+        0
+      ],
+      "id": "69c4c222-5329-4ca8-adff-155dcef87827",
+      "name": "Create draft agreement in DocuSign",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "admCredDocusign",
+          "name": "DocuSign (OAuth2)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "resource": "contact",
+        "organizationId": "={{ $('Config').first().json.xeroOrganizationId }}",
+        "name": "={{ $('Build enrolment record').item.json.studentName }}",
+        "additionalFields": {
+          "emailAddress": "={{ $('Build enrolment record').item.json.email }}"
+        }
+      },
+      "type": "n8n-nodes-base.xero",
+      "typeVersion": 1,
+      "position": [
+        1612,
+        0
+      ],
+      "id": "6b0926c6-050e-4936-a374-fb63bc64ce4f",
+      "name": "Create Xero contact",
+      "credentials": {
+        "xeroOAuth2Api": {
+          "id": "admCredXero",
+          "name": "Xero"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "organizationId": "={{ $('Config').first().json.xeroOrganizationId }}",
+        "type": "ACCREC",
+        "contactId": "={{ $json.ContactID }}",
+        "lineItemsUi": {
+          "lineItemsValues": [
+            {
+              "description": "={{ $('Build enrolment record').item.json.schedule[0].label + ': ' + $('Build enrolment record').item.json.programmeLabel + ', starting ' + $('Build enrolment record').item.json.startDate }}",
+              "unitAmount": "={{ $('Build enrolment record').item.json.schedule[0].amount }}",
+              "accountCode": "200",
+              "taxType": "NONE"
+            }
+          ]
+        },
+        "additionalFields": {
+          "dueDate": "={{ $('Build enrolment record').item.json.schedule[0].dueDate }}",
+          "reference": "={{ 'ENROL-' + $('Build enrolment record').item.json.contactId }}",
+          "status": "DRAFT"
+        }
+      },
+      "type": "n8n-nodes-base.xero",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        0
+      ],
+      "id": "de44749a-9272-4377-afa3-ed58cc7b511a",
+      "name": "Create draft invoice",
+      "credentials": {
+        "xeroOAuth2Api": {
+          "id": "admCredXero",
+          "name": "Xero"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.hubapi.com/crm/v3/objects/notes/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [{ filters: [{ propertyName: 'associations.contact', operator: 'EQ', value: $('Build enrolment record').item.json.contactId }] }], sorts: [{ propertyName: 'hs_timestamp', direction: 'ASCENDING' }], properties: ['hs_note_body', 'hs_timestamp'], limit: 50 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2132,
+        0
+      ],
+      "id": "2282017f-9fc8-48aa-a6fc-06cc1b67d59d",
+      "name": "Get note history",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Enrolment record:\n{{ JSON.stringify($('Build enrolment record').item.json) }}\n\nAdviser notes, oldest first:\n{{ $json.results.map((n) => n.properties.hs_timestamp.slice(0, 10) + ': ' + n.properties.hs_note_body).join('\\n') }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You write handover notes from an admissions adviser to Student Services at a provider of intensive technology courses. Use only the enrolment record and the notes you are given. Say who the student is, what was agreed, anything they raised that Student Services should act on, and any open question. Plain text, under 180 words. Do not add advice or facts that are not in the notes."
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2392,
+        0
+      ],
+      "id": "0f49dc6b-17e3-40b8-a019-1fe194fefcf5",
+      "name": "Draft handover summary",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2444,
+        260
+      ],
+      "id": "355d0c25-a6e1-4fef-a11b-c877fc734373",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "admCredGemini",
+          "name": "Google Gemini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.handoverTemplateDocId }}"
+        },
+        "name": "={{ 'Handover: ' + $('Build enrolment record').item.json.studentName + ' (' + $('Build enrolment record').item.json.startDate + ')' }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2756,
+        0
+      ],
+      "id": "e8dba47f-792c-4eb2-a908-9536081a1836",
+      "name": "Copy handover template",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "admCredGoogleDrive",
+          "name": "Google Drive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{{student_name}}",
+              "replaceText": "={{ $('Build enrolment record').item.json.studentName }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{programme}}",
+              "replaceText": "={{ $('Build enrolment record').item.json.programmeLabel }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{start_date}}",
+              "replaceText": "={{ $('Build enrolment record').item.json.startDate }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{payment_schedule}}",
+              "replaceText": "={{ $('Build enrolment record').item.json.schedule.map((s) => s.label + ': ' + s.amount + ' due ' + s.dueDate).join('; ') }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{summary}}",
+              "replaceText": "={{ $('Draft handover summary').item.json.text }}",
+              "matchCase": true
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        3016,
+        0
+      ],
+      "id": "34dc85d8-8404-475a-ac56-62d2ea44ae9f",
+      "name": "Fill handover document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "admCredGoogleDocs",
+          "name": "Google Docs"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $('Build enrolment record').item.json.owner.email }}",
+        "subject": "={{ 'Check before handover: ' + $('Build enrolment record').item.json.studentName }}",
+        "message": "={{ 'Please check these before Student Services receive the handover.\\n\\nAgreement (draft, not sent): DocuSign envelope ' + $('Create draft agreement in DocuSign').item.json.envelopeId + '\\nDraft invoice: ' + $('Create draft invoice').item.json.InvoiceNumber + '\\nHandover document: https://docs.google.com/document/d/' + $json.documentId + '\\n\\nPayment terms: ' + $('Build enrolment record').item.json.schedule.map((s) => s.label + ': ' + s.amount + ' due ' + s.dueDate).join('; ') }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Documents and payment terms are correct",
+            "disapproveLabel": "Send back to me"
+          }
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        130,
+        700
+      ],
+      "id": "48773c8f-2241-4f84-a339-7679e117ed90",
+      "name": "Ask adviser to check documents and payment terms",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "admCredGmailShared",
+          "name": "Gmail (shared enquiry inbox)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        442,
+        700
+      ],
+      "id": "8b270adc-02a6-42f4-a982-74f524fb91d6",
+      "name": "Approved?"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "engagement",
+        "type": "task",
+        "dueDate": "={{ new Date($('Only when set to true').item.json.occurredAt).toISOString() }}",
+        "metadata": {
+          "body": "The check on documents and payment terms was not approved. Correct the agreement, invoice or handover document, then confirm the enrolment again.",
+          "forObjectType": "CONTACT",
+          "status": "NOT_STARTED",
+          "subject": "={{ 'Handover pack sent back: ' + $('Build enrolment record').item.json.studentName }}"
+        },
+        "additionalFields": {
+          "associations": {
+            "contactIds": "={{ $('Build enrolment record').item.json.contactId }}",
+            "ownerId": "={{ $('Build enrolment record').item.json.owner.id }}"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        1000
+      ],
+      "id": "b887d32c-d163-4ca9-ad77-ad2fd5143bdf",
+      "name": "Create task: fix handover pack",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $('Config').first().json.docusignBase }}/envelopes/{{ $('Create draft agreement in DocuSign').item.json.envelopeId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'sent' }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        780,
+        700
+      ],
+      "id": "ff1f6896-ac45-4d24-ae6e-2ece459e6a76",
+      "name": "Send agreement for signature",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "admCredDocusign",
+          "name": "DocuSign (OAuth2)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.referenceSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "student_register"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "contact_id": "={{ $('Build enrolment record').item.json.contactId }}",
+            "student_name": "={{ $('Build enrolment record').item.json.studentName }}",
+            "programme": "={{ $('Build enrolment record').item.json.programmeLabel }}",
+            "partner": "={{ $('Build enrolment record').item.json.partner }}",
+            "start_date": "={{ $('Build enrolment record').item.json.startDate }}",
+            "payment_plan": "={{ $('Build enrolment record').item.json.paymentPlan }}",
+            "fee": "={{ $('Build enrolment record').item.json.fee }}",
+            "agreement_envelope_id": "={{ $json.envelopeId }}",
+            "invoice_number": "={{ $('Create draft invoice').item.json.InvoiceNumber }}",
+            "handover_document": "={{ $('Fill handover document').item.json.documentId }}",
+            "handed_over_on": "={{ $('Build enrolment record').item.json.signedOn }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "contact_id",
+              "displayName": "contact_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "student_name",
+              "displayName": "student_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "programme",
+              "displayName": "programme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "partner",
+              "displayName": "partner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "start_date",
+              "displayName": "start_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "payment_plan",
+              "displayName": "payment_plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fee",
+              "displayName": "fee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "agreement_envelope_id",
+              "displayName": "agreement_envelope_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "handover_document",
+              "displayName": "handover_document",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "handed_over_on",
+              "displayName": "handed_over_on",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1040,
+        700
+      ],
+      "id": "85c75c91-b1d7-4730-ac0b-fa36c32f7be0",
+      "name": "Add to student register",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "admCredGoogleSheets",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.cohortCalendarId }}"
+        },
+        "start": "={{ $('Build enrolment record').item.json.startDate + 'T09:00:00' }}",
+        "end": "={{ $('Build enrolment record').item.json.startDate + 'T10:00:00' }}",
+        "additionalFields": {
+          "description": "Created by the enrolment handover workflow.",
+          "summary": "={{ 'Starts: ' + $('Build enrolment record').item.json.studentName + ' (' + $('Build enrolment record').item.json.programmeLabel + ')' }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1300,
+        700
+      ],
+      "id": "e5f18476-1b8e-4d3e-aff9-6ead4e740ab9",
+      "name": "Add cohort start to calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "admCredGoogleCalendar",
+          "name": "Google Calendar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "email": "={{ $('Build enrolment record').item.json.email }}",
+        "additionalFields": {
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "handover_completed_on",
+                "value": "={{ $('Build enrolment record').item.json.signedOn }}"
+              }
+            ]
+          },
+          "lifeCycleStage": "customer"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        1560,
+        700
+      ],
+      "id": "56e9861b-97e8-41c7-a0e2-a0bfabd59b56",
+      "name": "Mark contact as student",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.hubapi.com/crm/v3/objects/notes",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: { hs_timestamp: new Date($('Only when set to true').item.json.occurredAt).toISOString(), hubspot_owner_id: $('Config').first().json.studentServicesOwnerId, hs_note_body: '<p><strong>Handover to Student Services</strong></p><p>' + $('Draft handover summary').item.json.text.replace(/\\n/g, '<br>') + '</p><p>Handover document: https://docs.google.com/document/d/' + $('Fill handover document').item.json.documentId + '</p>' }, associations: [{ to: { id: $('Build enrolment record').item.json.contactId }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 202 }] }] }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1820,
+        700
+      ],
+      "id": "b8f289d6-1da9-4b0a-acc2-60299c39e5d4",
+      "name": "Add handover note",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "engagement",
+        "type": "task",
+        "dueDate": "={{ new Date($('Only when set to true').item.json.occurredAt).toISOString() }}",
+        "metadata": {
+          "body": "The handover note and document are on this contact. The agreement has been sent for signature.",
+          "forObjectType": "CONTACT",
+          "status": "NOT_STARTED",
+          "subject": "={{ 'New student handover: ' + $('Build enrolment record').item.json.studentName }}"
+        },
+        "additionalFields": {
+          "associations": {
+            "contactIds": "={{ $('Build enrolment record').item.json.contactId }}",
+            "ownerId": "={{ $('Config').first().json.studentServicesOwnerId }}"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        2080,
+        700
+      ],
+      "id": "0f811771-eff4-4d88-af3e-72bf957d2320",
+      "name": "Create task for Student Services",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Enrolment confirmed in HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Only when set to true",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only when set to true": {
+      "main": [
+        [
+          {
+            "node": "Get contact and course context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get contact and course context": {
+      "main": [
+        [
+          {
+            "node": "Build enrolment record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build enrolment record": {
+      "main": [
+        [
+          {
+            "node": "Create draft agreement in DocuSign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create draft agreement in DocuSign": {
+      "main": [
+        [
+          {
+            "node": "Create Xero contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Xero contact": {
+      "main": [
+        [
+          {
+            "node": "Create draft invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create draft invoice": {
+      "main": [
+        [
+          {
+            "node": "Get note history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get note history": {
+      "main": [
+        [
+          {
+            "node": "Draft handover summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Draft handover summary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft handover summary": {
+      "main": [
+        [
+          {
+            "node": "Copy handover template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy handover template": {
+      "main": [
+        [
+          {
+            "node": "Fill handover document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fill handover document": {
+      "main": [
+        [
+          {
+            "node": "Ask adviser to check documents and payment terms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask adviser to check documents and payment terms": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Send agreement for signature",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create task: fix handover pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send agreement for signature": {
+      "main": [
+        [
+          {
+            "node": "Add to student register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to student register": {
+      "main": [
+        [
+          {
+            "node": "Add cohort start to calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add cohort start to calendar": {
+      "main": [
+        [
+          {
+            "node": "Mark contact as student",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark contact as student": {
+      "main": [
+        [
+          {
+            "node": "Add handover note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add handover note": {
+      "main": [
+        [
+          {
+            "node": "Create task for Student Services",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Enrolment confirmed in HubSpot": [
+      {
+        "json": {
+          "eventId": 4401,
+          "subscriptionId": 8801,
+          "portalId": 62515,
+          "appId": 54321,
+          "occurredAt": 1791252000000,
+          "subscriptionType": "contact.propertyChange",
+          "attemptNumber": 0,
+          "objectId": 102,
+          "propertyName": "enrolment_confirmed",
+          "propertyValue": "true",
+          "changeSource": "CRM_UI",
+          "sourceId": "userId:81004"
+        }
+      },
+      {
+        "json": {
+          "eventId": 4402,
+          "subscriptionId": 8801,
+          "portalId": 62515,
+          "appId": 54321,
+          "occurredAt": 1791253200000,
+          "subscriptionType": "contact.propertyChange",
+          "attemptNumber": 0,
+          "objectId": 106,
+          "propertyName": "enrolment_confirmed",
+          "propertyValue": "true",
+          "changeSource": "CRM_UI",
+          "sourceId": "userId:81004"
+        }
+      },
+      {
+        "json": {
+          "eventId": 4403,
+          "subscriptionId": 8801,
+          "portalId": 62515,
+          "appId": 54321,
+          "occurredAt": 1791255900000,
+          "subscriptionType": "contact.propertyChange",
+          "attemptNumber": 0,
+          "objectId": 105,
+          "propertyName": "enrolment_confirmed",
+          "propertyValue": "false",
+          "changeSource": "CRM_UI",
+          "sourceId": "userId:81004"
+        }
+      }
+    ],
+    "Get contact and course context": [
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "102",
+            "email": "priya.nair@example.com",
+            "firstName": "Priya",
+            "lastName": "Nair",
+            "phone": "+13125550117",
+            "programme": "cyber_security",
+            "region": "sg",
+            "studyMode": "full_time",
+            "leadStatus": "QUALIFIED",
+            "entryRoute": "standard",
+            "cohortStartDate": "2026-11-30",
+            "paymentPlan": "instalments_6"
+          },
+          "owner": {
+            "id": "7004",
+            "name": "Devon Hart",
+            "email": "devon.hart@example.org"
+          },
+          "recentNotes": [],
+          "cohorts": [
+            {
+              "programme": "cyber_security",
+              "partner": "Partner University B",
+              "region": "sg",
+              "studyMode": "part_time",
+              "delivery": "remote",
+              "startDate": "2026-10-20",
+              "applicationCutoff": "2026-10-06",
+              "price": 15200
+            },
+            {
+              "programme": "cyber_security",
+              "partner": "Partner University B",
+              "region": "sg",
+              "studyMode": "full_time",
+              "delivery": "remote",
+              "startDate": "2026-11-30",
+              "applicationCutoff": "2026-11-20",
+              "price": 16000
+            }
+          ],
+          "webinars": [
+            {
+              "id": "W3",
+              "title": "Ask an adviser: part-time study",
+              "date": "2026-10-21",
+              "time": "19:00",
+              "timezone": "Australia/Sydney"
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "106",
+            "email": "tomas.okafor@example.com",
+            "firstName": "Tomas",
+            "lastName": "Okafor",
+            "phone": "+13035550188",
+            "programme": "software_engineering",
+            "region": "us",
+            "studyMode": "part_time",
+            "leadStatus": "QUALIFIED",
+            "entryRoute": "standard",
+            "cohortStartDate": "2026-12-07",
+            "paymentPlan": "upfront"
+          },
+          "owner": {
+            "id": "7003",
+            "name": "Casey Ward",
+            "email": "casey.ward@example.org"
+          },
+          "recentNotes": [
+            {
+              "at": "2026-10-01T20:00:00.000Z",
+              "text": "Consultation held. Paying the full fee upfront for the December intake."
+            }
+          ],
+          "cohorts": [
+            {
+              "programme": "software_engineering",
+              "partner": "Partner University A",
+              "region": "us",
+              "studyMode": "part_time",
+              "delivery": "remote",
+              "startDate": "2026-12-07",
+              "applicationCutoff": "2026-11-27",
+              "price": 15000
+            }
+          ],
+          "webinars": [
+            {
+              "id": "W3",
+              "title": "Ask an adviser: part-time study",
+              "date": "2026-10-21",
+              "time": "19:00",
+              "timezone": "Australia/Sydney"
+            }
+          ]
+        }
+      }
+    ],
+    "Create draft agreement in DocuSign": [
+      {
+        "json": {
+          "envelopeId": "e0000000-0000-4000-8000-000000000102",
+          "status": "created",
+          "statusDateTime": "2026-10-06T02:30:00.0000000Z",
+          "uri": "/envelopes/e0000000-0000-4000-8000-000000000102"
+        }
+      },
+      {
+        "json": {
+          "envelopeId": "e0000000-0000-4000-8000-000000000106",
+          "status": "created",
+          "statusDateTime": "2026-10-06T02:30:00.0000000Z",
+          "uri": "/envelopes/e0000000-0000-4000-8000-000000000106"
+        }
+      }
+    ],
+    "Create Xero contact": [
+      {
+        "json": {
+          "ContactID": "c0000000-0000-4000-8000-000000000102",
+          "ContactStatus": "ACTIVE",
+          "Name": "Priya Nair",
+          "EmailAddress": "priya.nair@example.com"
+        }
+      },
+      {
+        "json": {
+          "ContactID": "c0000000-0000-4000-8000-000000000106",
+          "ContactStatus": "ACTIVE",
+          "Name": "Tomas Okafor",
+          "EmailAddress": "tomas.okafor@example.com"
+        }
+      }
+    ],
+    "Create draft invoice": [
+      {
+        "json": {
+          "InvoiceID": "d0000000-0000-4000-8000-000000000102",
+          "InvoiceNumber": "INV-0102",
+          "Type": "ACCREC",
+          "Status": "DRAFT",
+          "Reference": "ENROL-102",
+          "Total": 1600,
+          "DueDateString": "2026-10-06T00:00:00"
+        }
+      },
+      {
+        "json": {
+          "InvoiceID": "d0000000-0000-4000-8000-000000000106",
+          "InvoiceNumber": "INV-0106",
+          "Type": "ACCREC",
+          "Status": "DRAFT",
+          "Reference": "ENROL-106",
+          "Total": 15000,
+          "DueDateString": "2026-11-23T00:00:00"
+        }
+      }
+    ],
+    "Get note history": [
+      {
+        "json": {
+          "total": 3,
+          "results": [
+            {
+              "id": "9201",
+              "properties": {
+                "hs_timestamp": "2026-09-24T03:00:00.000Z",
+                "hs_note_body": "First call. Works in IT support and wants to move into security. Asked whether full-time study is realistic alongside family commitments."
+              }
+            },
+            {
+              "id": "9203",
+              "properties": {
+                "hs_timestamp": "2026-10-02T03:55:00.000Z",
+                "hs_note_body": "Consultation held. Chose the full-time November intake and the six-instalment plan. Needs evening access to session recordings on Tuesdays."
+              }
+            },
+            {
+              "id": "9204",
+              "properties": {
+                "hs_timestamp": "2026-10-02T04:00:00.000Z",
+                "hs_note_body": "Standard entry route confirmed: degree certificate received."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "total": 2,
+          "results": [
+            {
+              "id": "9601",
+              "properties": {
+                "hs_timestamp": "2026-09-29T19:30:00.000Z",
+                "hs_note_body": "First call. Self-taught developer who wants a structured part-time route."
+              }
+            },
+            {
+              "id": "9602",
+              "properties": {
+                "hs_timestamp": "2026-10-01T20:00:00.000Z",
+                "hs_note_body": "Consultation held. Paying the full fee upfront for the December intake."
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "Draft handover summary": [
+      {
+        "json": {
+          "text": "Priya Nair is enrolling in the full-time Cyber Security programme with Partner University B, starting 30 November 2026.\n\nAgreed: a fee of 16,000 on the six-instalment plan, with a deposit of 1,600 due on signing and six payments of 2,400 from the start date.\n\nFor Student Services: Priya works in IT support and has family commitments. She asked for evening access to session recordings on Tuesdays.\n\nEntry: standard route, degree certificate received.\n\nOpen questions: none recorded."
+        }
+      },
+      {
+        "json": {
+          "text": "Tomas Okafor is enrolling in the part-time Software Engineering programme with Partner University A, starting 7 December 2026.\n\nAgreed: the full fee of 15,000 paid upfront, due 23 November 2026.\n\nFor Student Services: Tomas is a self-taught developer who wants a structured route.\n\nOpen questions: none recorded."
+        }
+      }
+    ],
+    "Copy handover template": [
+      {
+        "json": {
+          "kind": "drive#file",
+          "id": "doc-handover-102",
+          "name": "Handover: Priya Nair (2026-11-30)",
+          "mimeType": "application/vnd.google-apps.document"
+        }
+      },
+      {
+        "json": {
+          "kind": "drive#file",
+          "id": "doc-handover-106",
+          "name": "Handover: Tomas Okafor (2026-12-07)",
+          "mimeType": "application/vnd.google-apps.document"
+        }
+      }
+    ],
+    "Fill handover document": [
+      {
+        "json": {
+          "documentId": "doc-handover-102"
+        }
+      },
+      {
+        "json": {
+          "documentId": "doc-handover-106"
+        }
+      }
+    ],
+    "Ask adviser to check documents and payment terms": [
+      {
+        "json": {
+          "data": {
+            "approved": true
+          }
+        }
+      },
+      {
+        "json": {
+          "data": {
+            "approved": false
+          }
+        }
+      }
+    ],
+    "Create task: fix handover pack": [
+      {
+        "json": {
+          "engagement": {
+            "id": 9506,
+            "type": "TASK",
+            "ownerId": 7003
+          },
+          "associations": {
+            "contactIds": [
+              106
+            ]
+          },
+          "metadata": {
+            "subject": "Handover pack sent back: Tomas Okafor",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      }
+    ],
+    "Send agreement for signature": [
+      {
+        "json": {
+          "envelopeId": "e0000000-0000-4000-8000-000000000102",
+          "status": "sent",
+          "statusDateTime": "2026-10-06T03:10:00.0000000Z"
+        }
+      }
+    ],
+    "Add to student register": [
+      {
+        "json": {
+          "contact_id": "102",
+          "student_name": "Priya Nair",
+          "programme": "Cyber Security",
+          "partner": "Partner University B",
+          "start_date": "2026-11-30",
+          "payment_plan": "instalments_6",
+          "fee": 16000,
+          "agreement_envelope_id": "e0000000-0000-4000-8000-000000000102",
+          "invoice_number": "INV-0102",
+          "handover_document": "doc-handover-102",
+          "handed_over_on": "2026-10-06"
+        }
+      }
+    ],
+    "Add cohort start to calendar": [
+      {
+        "json": {
+          "id": "evt-102",
+          "status": "confirmed",
+          "summary": "Starts: Priya Nair (Cyber Security)",
+          "start": {
+            "dateTime": "2026-11-30T01:00:00Z"
+          },
+          "end": {
+            "dateTime": "2026-11-30T02:00:00Z"
+          }
+        }
+      }
+    ],
+    "Mark contact as student": [
+      {
+        "json": {
+          "vid": 102,
+          "isNew": false
+        }
+      }
+    ],
+    "Add handover note": [
+      {
+        "json": {
+          "id": "9310",
+          "properties": {
+            "hs_timestamp": "2026-10-06T02:00:00.000Z",
+            "hubspot_owner_id": "7002"
+          },
+          "createdAt": "2026-10-06T03:10:05.000Z",
+          "archived": false
+        }
+      }
+    ],
+    "Create task for Student Services": [
+      {
+        "json": {
+          "engagement": {
+            "id": 9507,
+            "type": "TASK",
+            "ownerId": 7002
+          },
+          "associations": {
+            "contactIds": [
+              102
+            ]
+          },
+          "metadata": {
+            "subject": "New student handover: Priya Nair",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "adm09ErrorHandler"
+  }
+}
