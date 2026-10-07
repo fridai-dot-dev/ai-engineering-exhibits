@@ -1,0 +1,7 @@
+{
+  "n8n": "2.42.3",
+  "contextShape": "01-build-context-bundle.json",
+  "workflows": [
+    { "file": "09-error-handler.json", "errorHandler": true, "runs": ["Error Trigger"], "expect": { "Build alert": "09-build-alert.json" } }
+  ]
+}

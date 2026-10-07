@@ -1,0 +1,154 @@
+{
+  "id": "adm09ErrorHandler",
+  "name": "09 Error handler",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## When any workflow fails\nEvery other workflow in this set names this one as its error workflow. It turns the failure into one plain email to the admissions manager. It is internal mail only.",
+        "height": 400,
+        "width": 860,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -78,
+        -220
+      ],
+      "id": "0d584141-23d0-485a-ad03-8a90f5cce1d3",
+      "name": "Note: purpose"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "127812fe-db67-4248-ad80-74f4febab9dd",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "sendTo",
+              "name": "sendTo",
+              "value": "morgan.blake@example.org",
+              "type": "string"
+            },
+            {
+              "id": "subject",
+              "name": "subject",
+              "value": "={{ 'Admissions automation failed: ' + $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "body",
+              "name": "body",
+              "value": "={{ 'Workflow: ' + $json.workflow.name + '\\nLast node: ' + $json.execution.lastNodeExecuted + '\\nError: ' + $json.execution.error.message + '\\nExecution: ' + $json.execution.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        260,
+        0
+      ],
+      "id": "0d1e03aa-ad20-4ece-abf1-a67530271580",
+      "name": "Build alert"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.sendTo }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        0
+      ],
+      "id": "4a377c6c-6464-4aef-a74d-6bc0121b3a98",
+      "name": "Email the admissions manager",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "admCredGmailShared",
+          "name": "Gmail (shared enquiry inbox)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Build alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build alert": {
+      "main": [
+        [
+          {
+            "node": "Email the admissions manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Error Trigger": [
+      {
+        "json": {
+          "execution": {
+            "id": "231",
+            "url": "https://n8n.example.org/execution/231",
+            "retryOf": null,
+            "error": {
+              "message": "Request failed with status code 429",
+              "stack": "synthetic"
+            },
+            "lastNodeExecuted": "Save draft on the contact",
+            "mode": "trigger"
+          },
+          "workflow": {
+            "id": "adm02EnquiryDraft",
+            "name": "02 Enquiry draft"
+          }
+        }
+      }
+    ],
+    "Email the admissions manager": [
+      {
+        "json": {
+          "id": "msg-9001",
+          "threadId": "thr-9001",
+          "labelIds": [
+            "SENT"
+          ]
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

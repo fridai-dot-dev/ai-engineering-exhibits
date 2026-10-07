@@ -1,0 +1,7 @@
+[
+  {
+    "sendTo": "morgan.blake@example.org",
+    "subject": "Admissions automation failed: 02 Enquiry draft",
+    "body": "Workflow: 02 Enquiry draft\nLast node: Save draft on the contact\nError: Request failed with status code 429\nExecution: https://n8n.example.org/execution/231"
+  }
+]
