@@ -12,3 +12,5 @@ clean — exhibit 18 consent-gated agent actions
 clean — exhibit 19 private context isolation
 Wed Oct  7 18:37:28 +07 2026
 clean — exhibit 20 n8n admissions automation (workflows 01, 02, 08, 09)
+Thu Oct  8 10:24:37 +07 2026
+clean — exhibit 20 n8n admissions automation (all nine workflows)

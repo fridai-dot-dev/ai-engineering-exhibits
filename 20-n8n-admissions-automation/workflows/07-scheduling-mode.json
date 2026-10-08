@@ -13,7 +13,7 @@
       "typeVersion": 1,
       "position": [
         -78,
-        -640
+        420
       ],
       "id": "38b1afd1-2a7e-4910-acec-dfd3b92e7b47",
       "name": "Note: manager"
@@ -65,206 +65,6 @@
       ],
       "id": "b660f316-7fa0-4d98-aafb-4d10e291512f",
       "name": "Note: queue"
-    },
-    {
-      "parameters": {
-        "formTitle": "Scheduling mode",
-        "formDescription": "Switch structured call scheduling on or off for one adviser.",
-        "formFields": {
-          "values": [
-            {
-              "fieldLabel": "Adviser email",
-              "fieldType": "email",
-              "requiredField": true
-            },
-            {
-              "fieldLabel": "Mode",
-              "fieldType": "dropdown",
-              "fieldOptions": {
-                "values": [
-                  {
-                    "option": "on"
-                  },
-                  {
-                    "option": "off"
-                  }
-                ]
-              },
-              "requiredField": true
-            },
-            {
-              "fieldLabel": "Daily call capacity",
-              "fieldType": "number",
-              "requiredField": true
-            },
-            {
-              "fieldLabel": "Priority order",
-              "fieldType": "dropdown",
-              "fieldOptions": {
-                "values": [
-                  {
-                    "option": "third call first"
-                  },
-                  {
-                    "option": "newest first"
-                  },
-                  {
-                    "option": "oldest first"
-                  }
-                ]
-              },
-              "requiredField": true
-            },
-            {
-              "fieldLabel": "Block start",
-              "placeholder": "09:00",
-              "requiredField": true
-            },
-            {
-              "fieldLabel": "Timezone",
-              "fieldType": "dropdown",
-              "fieldOptions": {
-                "values": [
-                  {
-                    "option": "Pacific/Auckland"
-                  },
-                  {
-                    "option": "Australia/Sydney"
-                  },
-                  {
-                    "option": "Asia/Singapore"
-                  },
-                  {
-                    "option": "America/New_York"
-                  }
-                ]
-              },
-              "requiredField": true
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.formTrigger",
-      "typeVersion": 2.6,
-      "position": [
-        0,
-        -400
-      ],
-      "id": "101a0661-4197-40f2-a343-27c868bf3866",
-      "name": "Manager switches the mode on or off"
-    },
-    {
-      "parameters": {
-        "operation": "appendOrUpdate",
-        "documentId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "synthetic-admissions-reference-sheet"
-        },
-        "sheetName": {
-          "__rl": true,
-          "mode": "name",
-          "value": "scheduling_mode"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "adviser_email": "={{ $json['Adviser email'] }}",
-            "mode": "={{ $json.Mode }}",
-            "daily_capacity": "={{ $json['Daily call capacity'] }}",
-            "priority": "={{ $json['Priority order'] }}",
-            "block_start": "={{ $json['Block start'] }}",
-            "timezone": "={{ $json.Timezone }}",
-            "updated_at": "={{ $json.submittedAt }}"
-          },
-          "matchingColumns": [
-            "adviser_email"
-          ],
-          "schema": [
-            {
-              "id": "adviser_email",
-              "displayName": "adviser_email",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "mode",
-              "displayName": "mode",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "daily_capacity",
-              "displayName": "daily_capacity",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "priority",
-              "displayName": "priority",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "block_start",
-              "displayName": "block_start",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "timezone",
-              "displayName": "timezone",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "updated_at",
-              "displayName": "updated_at",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        260,
-        -400
-      ],
-      "id": "1b7412dc-e5e6-4e74-a518-196049e81e9a",
-      "name": "Save scheduling settings",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "admCredGoogleSheets",
-          "name": "Google Sheets"
-        }
-      }
     },
     {
       "parameters": {
@@ -606,6 +406,206 @@
         "hubspotAppToken": {
           "id": "admCredHubspotToken",
           "name": "HubSpot app token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Scheduling mode",
+        "formDescription": "Switch structured call scheduling on or off for one adviser.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Adviser email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Mode",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "on"
+                  },
+                  {
+                    "option": "off"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Daily call capacity",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Priority order",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "third call first"
+                  },
+                  {
+                    "option": "newest first"
+                  },
+                  {
+                    "option": "oldest first"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Block start",
+              "placeholder": "09:00",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Timezone",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Pacific/Auckland"
+                  },
+                  {
+                    "option": "Australia/Sydney"
+                  },
+                  {
+                    "option": "Asia/Singapore"
+                  },
+                  {
+                    "option": "America/New_York"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        660
+      ],
+      "id": "101a0661-4197-40f2-a343-27c868bf3866",
+      "name": "Manager switches the mode on or off"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "synthetic-admissions-reference-sheet"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "scheduling_mode"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "adviser_email": "={{ $json['Adviser email'] }}",
+            "mode": "={{ $json.Mode }}",
+            "daily_capacity": "={{ $json['Daily call capacity'] }}",
+            "priority": "={{ $json['Priority order'] }}",
+            "block_start": "={{ $json['Block start'] }}",
+            "timezone": "={{ $json.Timezone }}",
+            "updated_at": "={{ $json.submittedAt }}"
+          },
+          "matchingColumns": [
+            "adviser_email"
+          ],
+          "schema": [
+            {
+              "id": "adviser_email",
+              "displayName": "adviser_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "mode",
+              "displayName": "mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "daily_capacity",
+              "displayName": "daily_capacity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "block_start",
+              "displayName": "block_start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "timezone",
+              "displayName": "timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        260,
+        660
+      ],
+      "id": "1b7412dc-e5e6-4e74-a518-196049e81e9a",
+      "name": "Save scheduling settings",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "admCredGoogleSheets",
+          "name": "Google Sheets"
         }
       }
     }

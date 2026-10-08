@@ -70,13 +70,13 @@
       "parameters": {
         "content": "## 4. Human gate\nThe adviser gets the draft note and the course details in a form, corrects what the transcript or the model got wrong and submits. Nothing is saved before that.",
         "height": 720,
-        "width": 600,
+        "width": 440,
         "color": 2
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -78,
+        83,
         460
       ],
       "id": "1b806e31-1a0f-49ff-a7c7-6793ecbad4f2",
