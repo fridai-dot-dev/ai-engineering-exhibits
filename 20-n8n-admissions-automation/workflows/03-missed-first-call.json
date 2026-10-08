@@ -1,0 +1,741 @@
+{
+  "id": "adm03MissedFirstCall",
+  "name": "03 Missed first call",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1. A missed first call is logged in HubSpot\nThe HubSpot trigger has no call event, so this checks every five minutes for calls of type \"1st call\" with the outcome \"No answer\".",
+        "height": 620,
+        "width": 1340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -78,
+        -240
+      ],
+      "id": "aeae6796-fe2a-4f39-ada9-14688002a259",
+      "name": "Note: start"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Once per person\nOnly a contact whose lead status is still open goes on. After this run the status is second call, so the same call found again does nothing.",
+        "height": 620,
+        "width": 860,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1274,
+        -240
+      ],
+      "id": "4ef25bfc-b581-4a81-a336-60e31e04a5a1",
+      "name": "Note: once"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Recovery\nThe recovery sequence starts, sent as the owning adviser. The contact moves to second call and the next call task lands on the next working day.",
+        "height": 620,
+        "width": 860,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2145,
+        -240
+      ],
+      "id": "e664a6be-b5f5-440b-acc7-c1b47e922d01",
+      "name": "Note: recover"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8d377e6d-2a73-4004-a3ab-89b27fd5b2c4",
+      "name": "Every 5 minutes"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "recoverySequenceId",
+              "name": "recoverySequenceId",
+              "value": "70000001",
+              "type": "string"
+            },
+            {
+              "id": "noAnswerOutcome",
+              "name": "noAnswerOutcome",
+              "value": "73a0d17f-1163-4015-bdd5-ec830791da20",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        260,
+        0
+      ],
+      "id": "fd786f9a-9ffd-425a-aa28-4a68308cd5bd",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.hubapi.com/crm/v3/objects/calls/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [{ filters: [{ propertyName: 'hs_activity_type', operator: 'EQ', value: '1st call' }, { propertyName: 'hs_call_disposition', operator: 'EQ', value: $json.noAnswerOutcome }, { propertyName: 'hs_createdate', operator: 'GTE', value: DateTime.fromISO($json.timestamp).minus({ minutes: 15 }).toMillis() }] }], properties: ['hs_activity_type', 'hs_call_disposition', 'hs_timestamp', 'hubspot_owner_id'], limit: 100 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        520,
+        0
+      ],
+      "id": "b6fed77d-0acd-467f-ac84-bcaf0af4e058",
+      "name": "Find missed first calls",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        780,
+        0
+      ],
+      "id": "8f6dcba8-24b3-48ab-aff8-f44e384c38a2",
+      "name": "Split out calls"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v4/objects/calls/{{ $json.id }}/associations/contacts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "bf1999ad-bd19-41f8-a378-3f278a42c562",
+      "name": "Get the call's contact",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "adm01ContactContext"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "",
+            "phone": "",
+            "contactId": "={{ String($json.results[0].toObjectId) }}",
+            "now": "={{ $('Every 5 minutes').first().json.timestamp }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contactId",
+              "displayName": "contactId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "now",
+              "displayName": "now",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1352,
+        0
+      ],
+      "id": "d098a9cf-b299-4fa3-a864-5e774f1e50eb",
+      "name": "Get contact and course context"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.contact?.leadStatus ?? '' }}",
+              "rightValue": "OPEN",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1612,
+        0
+      ],
+      "id": "8e9dd1f5-f043-41f5-a990-f76fe17e0761",
+      "name": "Still open?"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rule node. The second call is due on the next working day after the missed\n// one. Saturdays and Sundays are skipped. The date is taken in UTC.\nconst now = new Date($('Every 5 minutes').first().json.timestamp);\nconst next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));\nwhile (next.getUTCDay() === 0 || next.getUTCDay() === 6) next.setUTCDate(next.getUTCDate() + 1);\nconst nextCallDate = next.toISOString().slice(0, 10);\nreturn $input.all().map((item, i) => ({\n  json: {\n    contactId: item.json.contact.id,\n    email: item.json.contact.email,\n    name: item.json.contact.firstName + ' ' + item.json.contact.lastName,\n    ownerId: item.json.owner.id,\n    ownerEmail: item.json.owner.email,\n    nextCallDate,\n  },\n  pairedItem: i,\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1872,
+        0
+      ],
+      "id": "483b61f1-fa36-4e05-a06d-280622008c66",
+      "name": "Work out the next call date"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.hubapi.com/automation/v4/sequences/enrollments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ sequenceId: $('Config').first().json.recoverySequenceId, contactId: $json.contactId, senderEmail: $json.ownerEmail }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2210,
+        0
+      ],
+      "id": "90ff656d-7ec4-483b-a94c-d9c54d1aea1f",
+      "name": "Enrol in recovery sequence",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "email": "={{ $('Work out the next call date').item.json.email }}",
+        "additionalFields": {
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "hs_lead_status",
+                "value": "SECOND_CALL"
+              },
+              {
+                "property": "next_call_due",
+                "value": "={{ $('Work out the next call date').item.json.nextCallDate }}"
+              }
+            ]
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        2470,
+        0
+      ],
+      "id": "f93e2b7b-3db7-4a9b-aada-c2e383a340a9",
+      "name": "Set lead status to second call",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "engagement",
+        "type": "task",
+        "dueDate": "={{ $('Work out the next call date').item.json.nextCallDate + 'T00:00:00.000Z' }}",
+        "metadata": {
+          "body": "The first call was not answered. The recovery sequence has started.",
+          "forObjectType": "CONTACT",
+          "status": "NOT_STARTED",
+          "subject": "={{ 'Second call attempt: ' + $('Work out the next call date').item.json.name }}"
+        },
+        "additionalFields": {
+          "associations": {
+            "contactIds": "={{ $('Work out the next call date').item.json.contactId }}",
+            "ownerId": "={{ $('Work out the next call date').item.json.ownerId }}"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        2730,
+        0
+      ],
+      "id": "93470d42-2e7f-4a06-abfe-4de69a9df631",
+      "name": "Create second-call task",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 5 minutes": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Find missed first calls",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find missed first calls": {
+      "main": [
+        [
+          {
+            "node": "Split out calls",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split out calls": {
+      "main": [
+        [
+          {
+            "node": "Get the call's contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the call's contact": {
+      "main": [
+        [
+          {
+            "node": "Get contact and course context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get contact and course context": {
+      "main": [
+        [
+          {
+            "node": "Still open?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still open?": {
+      "main": [
+        [
+          {
+            "node": "Work out the next call date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Work out the next call date": {
+      "main": [
+        [
+          {
+            "node": "Enrol in recovery sequence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrol in recovery sequence": {
+      "main": [
+        [
+          {
+            "node": "Set lead status to second call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set lead status to second call": {
+      "main": [
+        [
+          {
+            "node": "Create second-call task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Every 5 minutes": [
+      {
+        "json": {
+          "timestamp": "2026-10-09T03:05:00.000+00:00",
+          "Readable date": "October 9th 2026, 3:05:00 am",
+          "Day of week": "Friday",
+          "Timezone": "UTC (UTC+00:00)"
+        }
+      }
+    ],
+    "Find missed first calls": [
+      {
+        "json": {
+          "total": 2,
+          "results": [
+            {
+              "id": "55001",
+              "properties": {
+                "hs_object_id": "55001",
+                "hs_activity_type": "1st call",
+                "hs_call_disposition": "73a0d17f-1163-4015-bdd5-ec830791da20",
+                "hs_timestamp": "2026-10-09T03:01:10.000Z",
+                "hs_createdate": "2026-10-09T03:01:10.000Z",
+                "hubspot_owner_id": "7004"
+              },
+              "createdAt": "2026-10-09T03:01:10.000Z",
+              "updatedAt": "2026-10-09T03:01:10.000Z",
+              "archived": false
+            },
+            {
+              "id": "55002",
+              "properties": {
+                "hs_object_id": "55002",
+                "hs_activity_type": "1st call",
+                "hs_call_disposition": "73a0d17f-1163-4015-bdd5-ec830791da20",
+                "hs_timestamp": "2026-10-09T02:58:40.000Z",
+                "hs_createdate": "2026-10-09T02:58:40.000Z",
+                "hubspot_owner_id": "7003"
+              },
+              "createdAt": "2026-10-09T02:58:40.000Z",
+              "updatedAt": "2026-10-09T02:58:40.000Z",
+              "archived": false
+            }
+          ]
+        }
+      }
+    ],
+    "Get the call's contact": [
+      {
+        "json": {
+          "results": [
+            {
+              "toObjectId": 104,
+              "associationTypes": [
+                {
+                  "category": "HUBSPOT_DEFINED",
+                  "typeId": 194,
+                  "label": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "results": [
+            {
+              "toObjectId": 101,
+              "associationTypes": [
+                {
+                  "category": "HUBSPOT_DEFINED",
+                  "typeId": 194,
+                  "label": null
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "Get contact and course context": [
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "104",
+            "email": "sam.chen@example.com",
+            "firstName": "Sam",
+            "lastName": "Chen",
+            "phone": "+14155550162",
+            "programme": "software_engineering",
+            "region": "us",
+            "studyMode": "part_time",
+            "leadStatus": "OPEN",
+            "entryRoute": "standard",
+            "cohortStartDate": null,
+            "paymentPlan": null
+          },
+          "owner": {
+            "id": "7004",
+            "name": "Devon Hart",
+            "email": "devon.hart@example.org"
+          },
+          "recentNotes": [],
+          "cohorts": [
+            {
+              "programme": "software_engineering",
+              "partner": "Partner University A",
+              "region": "us",
+              "studyMode": "part_time",
+              "delivery": "remote",
+              "startDate": "2026-12-07",
+              "applicationCutoff": "2026-11-27",
+              "price": 15000
+            }
+          ],
+          "webinars": [
+            {
+              "id": "W3",
+              "title": "Ask an adviser: part-time study",
+              "date": "2026-10-21",
+              "time": "19:00",
+              "timezone": "Australia/Sydney"
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "101",
+            "email": "alex.rivera@example.com",
+            "firstName": "Alex",
+            "lastName": "Rivera",
+            "phone": "+12025550143",
+            "programme": "data_science_ai",
+            "region": "au",
+            "studyMode": "part_time",
+            "leadStatus": "WARM",
+            "entryRoute": "standard",
+            "cohortStartDate": null,
+            "paymentPlan": null
+          },
+          "owner": {
+            "id": "7003",
+            "name": "Casey Ward",
+            "email": "casey.ward@example.org"
+          },
+          "recentNotes": [
+            {
+              "at": "2026-09-22T02:10:00.000Z",
+              "text": "Asked about part-time workload alongside a full-time job."
+            },
+            {
+              "at": "2026-09-15T23:30:00.000Z",
+              "text": "Attended the September data careers webinar."
+            }
+          ],
+          "cohorts": [
+            {
+              "programme": "data_science_ai",
+              "partner": "Partner University A",
+              "region": "au",
+              "studyMode": "part_time",
+              "delivery": "remote",
+              "startDate": "2026-11-02",
+              "applicationCutoff": "2026-10-23",
+              "price": 14500
+            },
+            {
+              "programme": "data_science_ai",
+              "partner": "Partner University A",
+              "region": "au",
+              "studyMode": "part_time",
+              "delivery": "remote",
+              "startDate": "2027-02-01",
+              "applicationCutoff": "2027-01-22",
+              "price": 14500
+            }
+          ],
+          "webinars": [
+            {
+              "id": "W1",
+              "title": "Careers in data: what the first year looks like",
+              "date": "2026-10-14",
+              "time": "18:00",
+              "timezone": "Australia/Sydney"
+            },
+            {
+              "id": "W3",
+              "title": "Ask an adviser: part-time study",
+              "date": "2026-10-21",
+              "time": "19:00",
+              "timezone": "Australia/Sydney"
+            }
+          ]
+        }
+      }
+    ],
+    "Enrol in recovery sequence": [
+      {
+        "json": {
+          "id": "88001",
+          "toEmail": "sam.chen@example.com",
+          "enrolledAt": "2026-10-09T03:05:04.000Z"
+        }
+      }
+    ],
+    "Set lead status to second call": [
+      {
+        "json": {
+          "vid": 104,
+          "isNew": false
+        }
+      }
+    ],
+    "Create second-call task": [
+      {
+        "json": {
+          "engagement": {
+            "id": 9411,
+            "type": "TASK",
+            "ownerId": 7004
+          },
+          "associations": {
+            "contactIds": [
+              104
+            ]
+          },
+          "metadata": {
+            "subject": "Second call attempt: Sam Chen",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "adm09ErrorHandler"
+  }
+}

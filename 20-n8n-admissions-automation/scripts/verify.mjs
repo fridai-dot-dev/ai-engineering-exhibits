@@ -54,7 +54,7 @@ function unflatten(text) {
 
 // ---- static checks: no n8n needed -----------------------------------------
 const KEYS = ['connections', 'id', 'name', 'nodes', 'pinData', 'settings']
-const LOGIC = new Set(['code', 'if', 'switch', 'filter', 'set', 'merge', 'noOp', 'stickyNote'].map((s) => `n8n-nodes-base.${s}`))
+const LOGIC = new Set(['code', 'if', 'switch', 'filter', 'set', 'merge', 'splitOut', 'noOp', 'stickyNote'].map((s) => `n8n-nodes-base.${s}`))
 const RETRY = new Set(['n8n-nodes-base.httpRequest', '@n8n/n8n-nodes-langchain.chainLlm', '@n8n/n8n-nodes-langchain.informationExtractor'])
 const workflows = plan.workflows.map((w) => ({ ...w, data: read('workflows', w.file) }))
 const handler = workflows.find((w) => w.errorHandler)
