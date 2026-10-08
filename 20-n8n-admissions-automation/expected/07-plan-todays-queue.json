@@ -1,0 +1,55 @@
+[
+  {
+    "kind": "update",
+    "contactId": "201",
+    "email": "maya.singh@example.com",
+    "leadStatus": "SECOND_CALL",
+    "nextCallDue": "2026-10-13"
+  },
+  {
+    "kind": "update",
+    "contactId": "206",
+    "email": "luis.moreno@example.com",
+    "leadStatus": "COLD",
+    "nextCallDue": ""
+  },
+  {
+    "kind": "queue",
+    "contactId": "202",
+    "email": "omar.farouk@example.com",
+    "name": "Omar Farouk",
+    "ownerId": "7003",
+    "adviserEmail": "casey.ward@example.org",
+    "callType": "2nd call",
+    "carriedOver": true,
+    "slotStart": "2026-10-13T09:00:00.000+11:00",
+    "slotEnd": "2026-10-13T09:15:00.000+11:00",
+    "queueDate": "2026-10-13"
+  },
+  {
+    "kind": "queue",
+    "contactId": "203",
+    "email": "elena.petrova@example.com",
+    "name": "Elena Petrova",
+    "ownerId": "7003",
+    "adviserEmail": "casey.ward@example.org",
+    "callType": "3rd call",
+    "carriedOver": false,
+    "slotStart": "2026-10-13T09:15:00.000+11:00",
+    "slotEnd": "2026-10-13T09:30:00.000+11:00",
+    "queueDate": "2026-10-13"
+  },
+  {
+    "kind": "queue",
+    "contactId": "201",
+    "email": "maya.singh@example.com",
+    "name": "Maya Singh",
+    "ownerId": "7003",
+    "adviserEmail": "casey.ward@example.org",
+    "callType": "2nd call",
+    "carriedOver": false,
+    "slotStart": "2026-10-13T09:30:00.000+11:00",
+    "slotEnd": "2026-10-13T09:45:00.000+11:00",
+    "queueDate": "2026-10-13"
+  }
+]

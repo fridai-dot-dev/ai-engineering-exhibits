@@ -9,6 +9,7 @@
     {"file": "03-missed-first-call.json", "runs": ["Every 5 minutes"], "expect": {"Work out the next call date": "03-work-out-the-next-call-date.json"}, "contextPin": "Get contact and course context"},
     {"file": "04-webinar-follow-up.json", "runs": ["Every weekday at 8am"], "expect": {"Pick registrants to follow up": "04-pick-registrants-to-follow-up.json"}, "contextPin": "Get contact and course context"},
     {"file": "05-call-notes-and-coaching.json", "runs": ["Dialpad transcript ready"], "expect": {"Measure speaker turns": "05-measure-speaker-turns.json", "Check extraction against the sheet": "05-check-extraction-against-the-sheet.json", "Fill the follow-up email template": "05-fill-the-follow-up-email-template.json"}, "contextPin": "Get contact and course context", "jsonPins": [{"node": "Get transcript", "index": 0, "file": "fixtures/transcript.json"}], "textPins": [{"node": "Get follow-up email template", "path": ["content"], "file": "fixtures/follow-up-email-template.md"}]},
-    {"file": "06-consultation-outcome.json", "runs": ["Outcome recorded in HubSpot"], "expect": {"Build next tasks from the outcome": "06-build-next-tasks-from-the-outcome.json"}, "contextPin": "Get contact and course context"}
+    {"file": "06-consultation-outcome.json", "runs": ["Outcome recorded in HubSpot"], "expect": {"Build next tasks from the outcome": "06-build-next-tasks-from-the-outcome.json"}, "contextPin": "Get contact and course context"},
+    {"file": "07-scheduling-mode.json", "runs": ["Every weekday at 7am", "Manager switches the mode on or off"], "expect": {"Plan today's queue": "07-plan-todays-queue.json"}}
   ]
 }

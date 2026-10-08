@@ -1,0 +1,1036 @@
+{
+  "id": "adm07SchedulingMode",
+  "name": "07 Scheduling mode",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Manager action\nA manager switches the mode on or off for one adviser with this form, and sets how many calls a day, in what order and from what time. The settings are one row per adviser in the team's sheet.",
+        "height": 620,
+        "width": 860,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -78,
+        -640
+      ],
+      "id": "38b1afd1-2a7e-4910-acec-dfd3b92e7b47",
+      "name": "Note: manager"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Each working morning\nFor every adviser whose mode is on, read their open, second-call and third-call contacts from HubSpot.",
+        "height": 620,
+        "width": 1600,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -78,
+        -240
+      ],
+      "id": "ec513711-2db0-4aa2-a79e-d93eed3bbd8d",
+      "name": "Note: read"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Rules decide the day\nA rule node works out which of yesterday's calls were attempted, moves those on a step, returns the rest to the queue, orders everything by the manager's priority and takes as many as the daily capacity allows.",
+        "height": 620,
+        "width": 860,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1534,
+        -240
+      ],
+      "id": "aa20ee05-59df-46ca-aec2-7a1756a93e0d",
+      "name": "Note: plan"
+    },
+    {
+      "parameters": {
+        "content": "## 3. A fixed queue\nEach queued call becomes a HubSpot task named with its call type and a fifteen-minute block in the adviser's calendar. The contact is stamped so tomorrow's run knows it was queued.",
+        "height": 900,
+        "width": 1120,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2405,
+        -240
+      ],
+      "id": "b660f316-7fa0-4d98-aafb-4d10e291512f",
+      "name": "Note: queue"
+    },
+    {
+      "parameters": {
+        "formTitle": "Scheduling mode",
+        "formDescription": "Switch structured call scheduling on or off for one adviser.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Adviser email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Mode",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "on"
+                  },
+                  {
+                    "option": "off"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Daily call capacity",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Priority order",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "third call first"
+                  },
+                  {
+                    "option": "newest first"
+                  },
+                  {
+                    "option": "oldest first"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Block start",
+              "placeholder": "09:00",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Timezone",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Pacific/Auckland"
+                  },
+                  {
+                    "option": "Australia/Sydney"
+                  },
+                  {
+                    "option": "Asia/Singapore"
+                  },
+                  {
+                    "option": "America/New_York"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        -400
+      ],
+      "id": "101a0661-4197-40f2-a343-27c868bf3866",
+      "name": "Manager switches the mode on or off"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "synthetic-admissions-reference-sheet"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "scheduling_mode"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "adviser_email": "={{ $json['Adviser email'] }}",
+            "mode": "={{ $json.Mode }}",
+            "daily_capacity": "={{ $json['Daily call capacity'] }}",
+            "priority": "={{ $json['Priority order'] }}",
+            "block_start": "={{ $json['Block start'] }}",
+            "timezone": "={{ $json.Timezone }}",
+            "updated_at": "={{ $json.submittedAt }}"
+          },
+          "matchingColumns": [
+            "adviser_email"
+          ],
+          "schema": [
+            {
+              "id": "adviser_email",
+              "displayName": "adviser_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "mode",
+              "displayName": "mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "daily_capacity",
+              "displayName": "daily_capacity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "block_start",
+              "displayName": "block_start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "timezone",
+              "displayName": "timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        260,
+        -400
+      ],
+      "id": "1b7412dc-e5e6-4e74-a518-196049e81e9a",
+      "name": "Save scheduling settings",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "admCredGoogleSheets",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1-5"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "47481308-f500-4c5d-a5af-5d988390e37e",
+      "name": "Every weekday at 7am"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "referenceSheetId",
+              "name": "referenceSheetId",
+              "value": "synthetic-admissions-reference-sheet",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        260,
+        0
+      ],
+      "id": "ec03b1df-200d-4697-a9b5-7b5ceae20d6f",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.referenceSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "scheduling_mode"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        520,
+        0
+      ],
+      "id": "07fdcfba-0bb0-42bc-a0e0-1a737b0036a0",
+      "name": "Get scheduling settings",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "admCredGoogleSheets",
+          "name": "Google Sheets"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.mode }}",
+              "rightValue": "on",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        780,
+        0
+      ],
+      "id": "d4c6aa7d-cbc3-45b2-a815-ed4def7dd354",
+      "name": "Mode is on"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.hubapi.com/crm/v3/objects/contacts/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [{ filters: [{ propertyName: 'hubspot_owner_id', operator: 'EQ', value: $json.adviser_owner_id }, { propertyName: 'hs_lead_status', operator: 'IN', values: ['OPEN', 'SECOND_CALL', 'THIRD_CALL'] }] }], properties: ['email', 'firstname', 'lastname', 'hs_lead_status', 'createdate', 'next_call_due', 'queue_date', 'notes_last_contacted'], limit: 100 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "f385bd8c-05da-46fc-a2e3-c571bc21ca4a",
+      "name": "Get open, second-call and third-call contacts",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rule node. Turns each adviser's open pipeline into today's fixed call queue.\n// Every date is taken in the adviser's own timezone, so a call logged at nine\n// in the morning in Sydney counts for that day and not for the day before.\nconst NEXT_STATUS = { OPEN: 'SECOND_CALL', SECOND_CALL: 'THIRD_CALL', THIRD_CALL: 'COLD' };\nconst WORKING_DAYS_UNTIL_NEXT = { SECOND_CALL: 1, THIRD_CALL: 2 };\nconst CALL_TYPE = { OPEN: '1st call', SECOND_CALL: '2nd call', THIRD_CALL: '3rd call' };\nconst THIRD_CALL_FIRST = { THIRD_CALL: 0, SECOND_CALL: 1, OPEN: 2 };\nconst SLOT_MINUTES = 15;\nconst addWorkingDays = (date, n) => { let d = date; while (n > 0) { d = d.plus({ days: 1 }); if (d.weekday <= 5) n -= 1; } return d; };\nconst previousWorkingDay = (date) => { let d = date.minus({ days: 1 }); while (d.weekday > 5) d = d.minus({ days: 1 }); return d; };\nconst ORDER = {\n  'third call first': (x, y) => THIRD_CALL_FIRST[x.status] - THIRD_CALL_FIRST[y.status] || x.created.localeCompare(y.created),\n  'newest first': (x, y) => y.created.localeCompare(x.created),\n  'oldest first': (x, y) => x.created.localeCompare(y.created),\n};\n\nconst tick = $('Every weekday at 7am').first().json.timestamp;\nconst advisers = $('Mode is on').all();\nconst out = [];\n$input.all().forEach((response, a) => {\n  const adviser = advisers[a].json;\n  const zone = adviser.timezone;\n  const today = DateTime.fromISO(tick).setZone(zone).startOf('day');\n  const lastQueueDay = previousWorkingDay(today).toISODate();\n  const contacts = (response.json.results ?? []).map((c) => {\n    const p = c.properties;\n    const queuedLast = p.queue_date === lastQueueDay;\n    const contactedOn = p.notes_last_contacted ? DateTime.fromISO(p.notes_last_contacted).setZone(zone).toISODate() : null;\n    const attempted = queuedLast && contactedOn !== null && contactedOn >= p.queue_date;\n    let status = p.hs_lead_status;\n    let nextDue = p.next_call_due || null;\n    if (attempted) {\n      status = NEXT_STATUS[p.hs_lead_status];\n      const wait = WORKING_DAYS_UNTIL_NEXT[status];\n      nextDue = wait ? addWorkingDays(DateTime.fromISO(p.queue_date, { zone }), wait).toISODate() : null;\n      out.push({ json: { kind: 'update', contactId: c.id, email: p.email, leadStatus: status, nextCallDue: nextDue ?? '' } });\n    }\n    return { id: c.id, email: p.email, name: p.firstname + ' ' + p.lastname, created: p.createdate, status, nextDue, carriedOver: queuedLast && !attempted };\n  });\n  const order = ORDER[adviser.priority];\n  if (!order) throw new Error('Adviser ' + adviser.adviser_email + ': unknown priority order ' + adviser.priority);\n  const queue = contacts\n    .filter((c) => c.status in CALL_TYPE && (c.carriedOver || !c.nextDue || c.nextDue <= today.toISODate()))\n    .sort((x, y) => Number(y.carriedOver) - Number(x.carriedOver) || order(x, y))\n    .slice(0, Number(adviser.daily_capacity));\n  const [hour, minute] = String(adviser.block_start).split(':').map(Number);\n  queue.forEach((c, slot) => {\n    const start = today.set({ hour, minute }).plus({ minutes: slot * SLOT_MINUTES });\n    out.push({ json: {\n      kind: 'queue', contactId: c.id, email: c.email, name: c.name, ownerId: String(adviser.adviser_owner_id), adviserEmail: adviser.adviser_email,\n      callType: CALL_TYPE[c.status], carriedOver: c.carriedOver, slotStart: start.toISO(), slotEnd: start.plus({ minutes: SLOT_MINUTES }).toISO(), queueDate: today.toISODate(),\n    } });\n  });\n});\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1612,
+        0
+      ],
+      "id": "3e0ab6a4-ffc1-4fbd-a45c-bd0e6a8c0563",
+      "name": "Plan today's queue"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c1",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "update",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Update"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c1",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "queue",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Queue"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1924,
+        0
+      ],
+      "id": "adf9d7ae-a731-464f-af99-cfe3be845f3f",
+      "name": "Update or queue?"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "email": "={{ $json.email }}",
+        "additionalFields": {
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "hs_lead_status",
+                "value": "={{ $json.leadStatus }}"
+              },
+              {
+                "property": "next_call_due",
+                "value": "={{ $json.nextCallDue }}"
+              }
+            ]
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        2496,
+        -80
+      ],
+      "id": "1ff32c05-fcf8-4683-af56-a10f3c5945f0",
+      "name": "Update lead status and next due date",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "engagement",
+        "type": "task",
+        "dueDate": "={{ $json.slotStart }}",
+        "metadata": {
+          "body": "={{ ($json.carriedOver ? 'Carried over from the last queue. ' : '') + 'Scheduled by your manager. Call in the slot blocked in your calendar.' }}",
+          "forObjectType": "CONTACT",
+          "status": "NOT_STARTED",
+          "subject": "={{ $json.callType + ': ' + $json.name }}"
+        },
+        "additionalFields": {
+          "associations": {
+            "contactIds": "={{ $json.contactId }}",
+            "ownerId": "={{ $json.ownerId }}"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        2496,
+        240
+      ],
+      "id": "28cf286a-85ef-4b97-a8a5-595fe7573cfd",
+      "name": "Create queue task",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Update or queue?').item.json.adviserEmail }}"
+        },
+        "start": "={{ $('Update or queue?').item.json.slotStart }}",
+        "end": "={{ $('Update or queue?').item.json.slotEnd }}",
+        "additionalFields": {
+          "description": "Queued by the scheduling mode.",
+          "summary": "={{ $('Update or queue?').item.json.callType + ': ' + $('Update or queue?').item.json.name }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        2808,
+        240
+      ],
+      "id": "5dfc8add-c3a1-4a11-a439-bcc17783b11c",
+      "name": "Block the call slot",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "admCredGoogleCalendar",
+          "name": "Google Calendar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "email": "={{ $('Update or queue?').item.json.email }}",
+        "additionalFields": {
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "queue_date",
+                "value": "={{ $('Update or queue?').item.json.queueDate }}"
+              }
+            ]
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        3120,
+        240
+      ],
+      "id": "fa8d7ac5-2ea4-4a79-ada8-75e3752d493f",
+      "name": "Stamp queue date",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manager switches the mode on or off": {
+      "main": [
+        [
+          {
+            "node": "Save scheduling settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every weekday at 7am": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get scheduling settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get scheduling settings": {
+      "main": [
+        [
+          {
+            "node": "Mode is on",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mode is on": {
+      "main": [
+        [
+          {
+            "node": "Get open, second-call and third-call contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get open, second-call and third-call contacts": {
+      "main": [
+        [
+          {
+            "node": "Plan today's queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan today's queue": {
+      "main": [
+        [
+          {
+            "node": "Update or queue?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update or queue?": {
+      "main": [
+        [
+          {
+            "node": "Update lead status and next due date",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create queue task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create queue task": {
+      "main": [
+        [
+          {
+            "node": "Block the call slot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Block the call slot": {
+      "main": [
+        [
+          {
+            "node": "Stamp queue date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Manager switches the mode on or off": [
+      {
+        "json": {
+          "Adviser email": "casey.ward@example.org",
+          "Mode": "on",
+          "Daily call capacity": 3,
+          "Priority order": "third call first",
+          "Block start": "09:00",
+          "Timezone": "Australia/Sydney",
+          "submittedAt": "2026-10-12T13:30:00.000+11:00",
+          "formMode": "production"
+        }
+      }
+    ],
+    "Save scheduling settings": [
+      {
+        "json": {
+          "adviser_email": "casey.ward@example.org",
+          "mode": "on",
+          "daily_capacity": 3,
+          "priority": "third call first",
+          "block_start": "09:00",
+          "timezone": "Australia/Sydney",
+          "updated_at": "2026-10-12T13:30:00.000+11:00"
+        }
+      }
+    ],
+    "Every weekday at 7am": [
+      {
+        "json": {
+          "timestamp": "2026-10-13T07:00:00.000+11:00",
+          "Readable date": "October 13th 2026, 7:00:00 am",
+          "Day of week": "Tuesday",
+          "Timezone": "Australia/Sydney (UTC+11:00)"
+        }
+      }
+    ],
+    "Get scheduling settings": [
+      {
+        "json": {
+          "row_number": 2,
+          "adviser_email": "casey.ward@example.org",
+          "adviser_owner_id": "7003",
+          "mode": "on",
+          "daily_capacity": 3,
+          "priority": "third call first",
+          "block_start": "09:00",
+          "timezone": "Australia/Sydney",
+          "updated_at": "2026-10-12T02:30:00.000Z"
+        }
+      },
+      {
+        "json": {
+          "row_number": 3,
+          "adviser_email": "devon.hart@example.org",
+          "adviser_owner_id": "7004",
+          "mode": "off",
+          "daily_capacity": 4,
+          "priority": "oldest first",
+          "block_start": "10:00",
+          "timezone": "Asia/Singapore",
+          "updated_at": "2026-09-30T04:00:00.000Z"
+        }
+      }
+    ],
+    "Get open, second-call and third-call contacts": [
+      {
+        "json": {
+          "total": 6,
+          "results": [
+            {
+              "id": "201",
+              "properties": {
+                "email": "maya.singh@example.com",
+                "firstname": "Maya",
+                "lastname": "Singh",
+                "hs_lead_status": "OPEN",
+                "createdate": "2026-10-08T01:00:00.000Z",
+                "next_call_due": "",
+                "queue_date": "2026-10-12",
+                "notes_last_contacted": "2026-10-11T22:20:00.000Z"
+              },
+              "archived": false
+            },
+            {
+              "id": "202",
+              "properties": {
+                "email": "omar.farouk@example.com",
+                "firstname": "Omar",
+                "lastname": "Farouk",
+                "hs_lead_status": "SECOND_CALL",
+                "createdate": "2026-10-05T03:00:00.000Z",
+                "next_call_due": "",
+                "queue_date": "2026-10-12",
+                "notes_last_contacted": "2026-10-08T23:00:00.000Z"
+              },
+              "archived": false
+            },
+            {
+              "id": "203",
+              "properties": {
+                "email": "elena.petrova@example.com",
+                "firstname": "Elena",
+                "lastname": "Petrova",
+                "hs_lead_status": "THIRD_CALL",
+                "createdate": "2026-09-30T05:00:00.000Z",
+                "next_call_due": "2026-10-13",
+                "queue_date": "",
+                "notes_last_contacted": ""
+              },
+              "archived": false
+            },
+            {
+              "id": "204",
+              "properties": {
+                "email": "jack.wilson@example.com",
+                "firstname": "Jack",
+                "lastname": "Wilson",
+                "hs_lead_status": "OPEN",
+                "createdate": "2026-10-12T09:00:00.000Z",
+                "next_call_due": "",
+                "queue_date": "",
+                "notes_last_contacted": ""
+              },
+              "archived": false
+            },
+            {
+              "id": "205",
+              "properties": {
+                "email": "hana.kim@example.com",
+                "firstname": "Hana",
+                "lastname": "Kim",
+                "hs_lead_status": "OPEN",
+                "createdate": "2026-10-11T02:00:00.000Z",
+                "next_call_due": "2026-10-14",
+                "queue_date": "",
+                "notes_last_contacted": ""
+              },
+              "archived": false
+            },
+            {
+              "id": "206",
+              "properties": {
+                "email": "luis.moreno@example.com",
+                "firstname": "Luis",
+                "lastname": "Moreno",
+                "hs_lead_status": "THIRD_CALL",
+                "createdate": "2026-09-28T04:00:00.000Z",
+                "next_call_due": "",
+                "queue_date": "2026-10-12",
+                "notes_last_contacted": "2026-10-12T01:00:00.000Z"
+              },
+              "archived": false
+            }
+          ]
+        }
+      }
+    ],
+    "Update lead status and next due date": [
+      {
+        "json": {
+          "vid": 201,
+          "isNew": false
+        }
+      },
+      {
+        "json": {
+          "vid": 206,
+          "isNew": false
+        }
+      }
+    ],
+    "Create queue task": [
+      {
+        "json": {
+          "engagement": {
+            "id": 9451,
+            "type": "TASK",
+            "ownerId": 7003
+          },
+          "associations": {
+            "contactIds": [
+              202
+            ]
+          },
+          "metadata": {
+            "subject": "2nd call: Omar Farouk",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      },
+      {
+        "json": {
+          "engagement": {
+            "id": 9452,
+            "type": "TASK",
+            "ownerId": 7003
+          },
+          "associations": {
+            "contactIds": [
+              203
+            ]
+          },
+          "metadata": {
+            "subject": "3rd call: Elena Petrova",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      },
+      {
+        "json": {
+          "engagement": {
+            "id": 9453,
+            "type": "TASK",
+            "ownerId": 7003
+          },
+          "associations": {
+            "contactIds": [
+              201
+            ]
+          },
+          "metadata": {
+            "subject": "2nd call: Maya Singh",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      }
+    ],
+    "Block the call slot": [
+      {
+        "json": {
+          "id": "evt-queue-1",
+          "status": "confirmed",
+          "summary": "2nd call: Omar Farouk",
+          "start": {
+            "dateTime": "2026-10-13T09:00:00.000+11:00",
+            "timeZone": "Australia/Sydney"
+          },
+          "end": {
+            "dateTime": "2026-10-13T09:15:00.000+11:00",
+            "timeZone": "Australia/Sydney"
+          }
+        }
+      },
+      {
+        "json": {
+          "id": "evt-queue-2",
+          "status": "confirmed",
+          "summary": "3rd call: Elena Petrova",
+          "start": {
+            "dateTime": "2026-10-13T09:15:00.000+11:00",
+            "timeZone": "Australia/Sydney"
+          },
+          "end": {
+            "dateTime": "2026-10-13T09:30:00.000+11:00",
+            "timeZone": "Australia/Sydney"
+          }
+        }
+      },
+      {
+        "json": {
+          "id": "evt-queue-3",
+          "status": "confirmed",
+          "summary": "2nd call: Maya Singh",
+          "start": {
+            "dateTime": "2026-10-13T09:30:00.000+11:00",
+            "timeZone": "Australia/Sydney"
+          },
+          "end": {
+            "dateTime": "2026-10-13T09:45:00.000+11:00",
+            "timeZone": "Australia/Sydney"
+          }
+        }
+      }
+    ],
+    "Stamp queue date": [
+      {
+        "json": {
+          "vid": 202,
+          "isNew": false
+        }
+      },
+      {
+        "json": {
+          "vid": 203,
+          "isNew": false
+        }
+      },
+      {
+        "json": {
+          "vid": 201,
+          "isNew": false
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "adm09ErrorHandler"
+  }
+}
