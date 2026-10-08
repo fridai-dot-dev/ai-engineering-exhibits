@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Imports this exhibit's workflows into n8n, runs each one manually from every
 // trigger on its pinned synthetic data, and fails unless every run succeeds,
-// every node executes and each rule node returns its expected output.
+// every node executes, every expression resolves and each rule node returns
+// its expected output.
 // No credentials are needed and no request leaves the machine.
 //
 // Usage: N8N_BIN=/path/to/n8n node scripts/verify.mjs
@@ -91,6 +92,31 @@ for (const w of workflows) {
   }
 }
 
+// ---- expressions inside pinned nodes ----------------------------------------
+// A pinned node is not executed, so a run alone never evaluates the
+// expressions in its settings. In the copy that is imported for the run, each
+// pinned node gets a Set node beside it, fed by the same inputs and holding
+// those expressions, so n8n's own engine evaluates them where the pinned node
+// would have. The files in workflows/ are not changed.
+const PROBE = 'Expressions of: '
+const expressionsOf = (v, p = []) => (v !== null && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => expressionsOf(x, [...p, k])) : typeof v === 'string' && v.startsWith('=') ? [[p.join('.'), v]] : [])
+const pinnedExpressions = (data, n) => (n.name in data.pinData ? expressionsOf(n.parameters) : [])
+function withProbes(data) {
+  const copy = structuredClone(data)
+  for (const n of data.nodes) {
+    const found = pinnedExpressions(data, n)
+    const feeds = Object.entries(data.connections).flatMap(([from, kinds]) => (kinds.main ?? []).flatMap((targets, out) => (targets ?? []).filter((t) => t.node === n.name).map((t) => [from, out, t.index])))
+    if (!found.length || !feeds.length) continue
+    copy.nodes.push({
+      parameters: { assignments: { assignments: found.map(([, value], i) => ({ id: `e${i}`, name: `e${i}`, value, type: 'string' })) }, options: { ignoreConversionErrors: true } },
+      type: 'n8n-nodes-base.set', typeVersion: 3.5, position: [n.position[0], n.position[1] + 160], id: `probe-${n.id}`, name: PROBE + n.name,
+      ...(n.executeOnce ? { executeOnce: true } : {}),
+    })
+    for (const [from, out, index] of feeds) copy.connections[from].main[out].push({ node: PROBE + n.name, type: 'main', index })
+  }
+  return copy
+}
+
 // ---- live checks: import and run in a real n8n ------------------------------
 const home = process.env.VERIFY_HOME ?? fs.mkdtempSync(path.join(os.tmpdir(), 'n8n-verify-'))
 fs.mkdirSync(home, { recursive: true })
@@ -174,7 +200,10 @@ try {
   }
   if (!cookie) throw new Error('n8n did not become ready within ten minutes')
 
-  const imported = await cliAsync('import:workflow', '--separate', `--input=${path.join(ROOT, 'workflows')}`)
+  const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'n8n-verify-import-'))
+  for (const w of workflows) fs.writeFileSync(path.join(staging, w.file), JSON.stringify(withProbes(w.data)))
+  const imported = await cliAsync('import:workflow', '--separate', `--input=${staging}`)
+  fs.rmSync(staging, { recursive: true, force: true })
   if (imported.status !== 0) throw new Error(`import failed: ${imported.output}`)
 
   const headers = { ...json, cookie }
@@ -198,6 +227,10 @@ try {
       const { status, result } = await run(w.data.id, trigger)
       check(status === 'success', `${w.file} from "${trigger}": ${status}${result.error ? ` (${result.error.message})` : ''}`)
       for (const [name, runs] of Object.entries(result.runData)) if (runs.every((r) => r.executionStatus === 'success')) ran.add(name)
+      for (const n of w.data.nodes) {
+        const resolved = (result.runData[PROBE + n.name] ?? []).flatMap((r) => r.data?.main?.[0] ?? [])
+        pinnedExpressions(w.data, n).forEach(([setting], i) => resolved.forEach((item, k) => check(item.json[`e${i}`] != null, `${w.file} from "${trigger}": ${n.name} setting ${setting} resolved to nothing for item ${k}`)))
+      }
       first ??= result
     }
     const runnable = w.data.nodes.filter((n) => n.type !== 'n8n-nodes-base.stickyNote' && !w.subNodes.has(n.name))
