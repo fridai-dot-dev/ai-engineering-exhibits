@@ -1,0 +1,1960 @@
+{
+  "id": "adm05CallNotes",
+  "name": "05 Call notes and coaching",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1. Dialpad says a transcript is ready\nDialpad signs the event, so the signature is checked first. Calls under five minutes are ignored. The transcript arrives with a speaker on every line.",
+        "height": 620,
+        "width": 1340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -78,
+        -240
+      ],
+      "id": "2d4cf356-cb90-4f0f-a357-a6815c98fe9c",
+      "name": "Note: transcript"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Who talked, and how much\nA rule node merges each speaker's consecutive lines into turns and counts turns and words for adviser and prospect. Dialpad's own talk time is carried alongside.",
+        "height": 620,
+        "width": 1120,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1274,
+        -240
+      ],
+      "id": "b00ca699-ccad-4b09-ac1f-30c96a064e90",
+      "name": "Note: turns"
+    },
+    {
+      "parameters": {
+        "content": "## 3. One transcript, used more than once\nA model fills a fixed schema. A rule node then keeps only details the business really has: a start date on the course sheet, a payment plan that exists, a study mode, delivery and partner that belong to that cohort.",
+        "height": 620,
+        "width": 860,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2405,
+        -240
+      ],
+      "id": "812addda-2fdb-4712-a561-1a27a7b0bb07",
+      "name": "Note: extract"
+    },
+    {
+      "parameters": {
+        "content": "## Coaching\nOne row per call goes to the coaching sheet. It does not wait for the review.",
+        "height": 620,
+        "width": 520,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3276,
+        -240
+      ],
+      "id": "17ba362f-d83b-4597-a6fa-62be84a3d6b4",
+      "name": "Note: coaching"
+    },
+    {
+      "parameters": {
+        "content": "## 4. Human gate\nThe adviser gets the draft note and the course details in a form, corrects what the transcript or the model got wrong and submits. Nothing is saved before that.",
+        "height": 720,
+        "width": 600,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -78,
+        460
+      ],
+      "id": "1b806e31-1a0f-49ff-a7c7-6793ecbad4f2",
+      "name": "Note: gate"
+    },
+    {
+      "parameters": {
+        "content": "## 5. The follow-up email is a template\nNo model writes it. The reviewed details fill the team's template: fee and cutoff from the course sheet, outline, timetable and fee sheet from its documents tab. If the details match no cohort, it stays unfilled and says so.",
+        "height": 720,
+        "width": 940,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        533,
+        460
+      ],
+      "id": "a1d82360-6625-4cf6-a140-5da5b39af01e",
+      "name": "Note: template"
+    },
+    {
+      "parameters": {
+        "content": "## 6. Saved to HubSpot\nThe note with the email draft beneath it, then the contact properties that have a value, then a task for the adviser. The email is never sent from here.",
+        "height": 720,
+        "width": 860,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1482,
+        460
+      ],
+      "id": "3ee1abce-7bb5-4f1c-a54c-85701c3150f5",
+      "name": "Note: save"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dialpad-call-transcription",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bb3fc0ca-ce2d-4828-ab72-75c83996b981",
+      "name": "Dialpad transcript ready"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "referenceSheetId",
+              "name": "referenceSheetId",
+              "value": "synthetic-admissions-reference-sheet",
+              "type": "string"
+            },
+            {
+              "id": "followUpTemplateDocId",
+              "name": "followUpTemplateDocId",
+              "value": "synthetic-follow-up-template-doc",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        260,
+        0
+      ],
+      "id": "93cc8d87-6645-448b-aa75-21d82f2d44a3",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ $json.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        520,
+        0
+      ],
+      "id": "92eb8f3d-9eb1-4e8c-a907-b9340df95090",
+      "name": "Verify Dialpad signature",
+      "credentials": {
+        "jwtAuth": {
+          "id": "admCredDialpadWebhook",
+          "name": "Dialpad webhook secret"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.payload.duration }}",
+              "rightValue": 300000,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        780,
+        0
+      ],
+      "id": "9ee8a0e3-0908-4674-a6be-563e5eb14dcd",
+      "name": "Calls over five minutes"
+    },
+    {
+      "parameters": {
+        "url": "=https://dialpad.com/api/v2/transcripts/{{ $json.payload.call_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "7ef07276-f6ed-46ea-a5d3-4205283254fb",
+      "name": "Get transcript",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "admCredDialpad",
+          "name": "Dialpad API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rule node. Dialpad supplies the transcript with a speaker on every line and\n// the call's total talk time. This merges consecutive lines by one speaker\n// into a turn and compares adviser and prospect by turns and by words.\n// Nothing here is estimated: an adviser line carries user_id, a prospect line\n// carries contact_id.\nconst events = $('Calls over five minutes').all();\nreturn $input.all().map((item, i) => {\n  const event = events[i].json.payload; // the JWT node returns the decoded event under `payload`\n  const spoken = item.json.lines.filter((line) => line.type === 'transcript');\n  const sides = { adviser: { turns: 0, words: 0 }, prospect: { turns: 0, words: 0 } };\n  let previous = null;\n  for (const line of spoken) {\n    const side = line.user_id ? 'adviser' : 'prospect';\n    if (side !== previous) sides[side].turns += 1;\n    sides[side].words += line.content.trim().split(/\\s+/).length;\n    previous = side;\n  }\n  const total = sides.adviser.words + sides.prospect.words;\n  for (const side of Object.values(sides)) {\n    side.avgWordsPerTurn = side.turns ? Math.round((side.words / side.turns) * 10) / 10 : 0;\n    side.wordShare = total ? Math.round((100 * side.words) / total) : 0;\n  }\n  return {\n    json: {\n      callId: event.call_id,\n      startedAt: new Date(event.date_started).toISOString(),\n      phone: event.external_number,\n      adviserName: event.target.name,\n      adviserEmail: event.target.email,\n      adviser: sides.adviser,\n      prospect: sides.prospect,\n      talkTimeMs: event.talk_time,\n      durationMs: event.duration,\n      transcriptText: spoken.map((line) => line.name + ': ' + line.content).join('\\n'),\n    },\n    pairedItem: i,\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1352,
+        0
+      ],
+      "id": "d066fcab-10b9-419c-aec3-ade645219c49",
+      "name": "Measure speaker turns"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "adm01ContactContext"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "",
+            "phone": "={{ $json.phone }}",
+            "contactId": "",
+            "now": "={{ $json.startedAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contactId",
+              "displayName": "contactId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "now",
+              "displayName": "now",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1664,
+        0
+      ],
+      "id": "7494e24f-35c1-4920-a09e-24b329cf7eea",
+      "name": "Get contact and course context"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1924,
+        0
+      ],
+      "id": "ebe5a1d7-171d-425e-a7a5-6c3d9fc8863c",
+      "name": "Known contact?"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.referenceSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "coaching_focus"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "month",
+              "lookupValue": "={{ $('Measure speaker turns').item.json.startedAt.slice(0, 7) }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2184,
+        0
+      ],
+      "id": "5143c22b-353f-4a53-aee1-e506fa970e70",
+      "name": "Get this month's coaching focus",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "admCredGoogleSheets",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "=Call between the adviser {{ $('Measure speaker turns').item.json.adviserName }} and a prospective student:\n\n{{ $('Measure speaker turns').item.json.transcriptText }}\n\nCohorts currently open to this person: {{ JSON.stringify($('Known contact?').item.json.cohorts) }}\nTopics the managers are listening for this month: {{ $json.topics }}",
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"summary\":{\"type\":\"string\",\"description\":\"Three sentences at most: who the person is, what they want and what was agreed.\"},\"course\":{\"type\":\"string\",\"enum\":[\"cyber_security\",\"data_science_ai\",\"software_engineering\"]},\"startDate\":{\"type\":\"string\",\"description\":\"The agreed start date as YYYY-MM-DD, or an empty string if none was agreed.\"},\"paymentPlan\":{\"type\":\"string\",\"description\":\"upfront, instalments_6 or instalments_12, or an empty string if none was agreed.\"},\"educationLevel\":{\"type\":\"string\",\"description\":\"degree if the person said they hold a degree, no_degree if they said they do not, or an empty string if it was not said.\"},\"studyMode\":{\"type\":\"string\",\"description\":\"part_time or full_time, or an empty string if it was not said.\"},\"delivery\":{\"type\":\"string\",\"description\":\"remote or in_person, or an empty string if it was not said.\"},\"partner\":{\"type\":\"string\",\"description\":\"The university partner named in the call, or an empty string if none was named.\"},\"objections\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"stages\":{\"type\":\"object\",\"properties\":{\"discovery\":{\"type\":\"boolean\"},\"courseDetail\":{\"type\":\"boolean\"},\"tailoredPitch\":{\"type\":\"boolean\"},\"objectionsHandled\":{\"type\":\"boolean\"},\"close\":{\"type\":\"boolean\"}},\"required\":[\"discovery\",\"courseDetail\",\"tailoredPitch\",\"objectionsHandled\",\"close\"]},\"focusTopicsHeard\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Which of the listed focus topics came up, using the wording given.\"}},\"required\":[\"summary\",\"course\",\"startDate\",\"paymentPlan\",\"educationLevel\",\"studyMode\",\"delivery\",\"partner\",\"objections\",\"stages\",\"focusTopicsHeard\"]}",
+        "options": {
+          "systemPromptTemplate": "You extract a structured record from the transcript of an admissions call. Use only what was said. If something was not said, leave it empty: never guess a date, a payment plan, an education level or an objection."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        2496,
+        0
+      ],
+      "id": "ac6a36b2-3c14-448a-a083-4b8f30f8023a",
+      "name": "Extract call record",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-6-luna"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2548,
+        260
+      ],
+      "id": "ac2341b7-7230-4121-af47-a5a2366694fe",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "admCredOpenAi",
+          "name": "OpenAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rule node. The model's extraction is checked before a person sees it. Each\n// of the details that will become contact properties must be a value the\n// business really has: a known course, a start date the course sheet offers\n// this contact, a payment plan that exists, and a study mode, delivery and\n// university partner that belong to that cohort. Anything else is dropped and\n// flagged in the draft note. An empty value means it was not said in the call;\n// that is left empty and not flagged.\nconst COURSES = ['cyber_security', 'data_science_ai', 'software_engineering'];\nconst PLANS = ['upfront', 'instalments_6', 'instalments_12'];\nconst EDUCATION = ['degree', 'no_degree'];\nconst LABELS = { course: 'Course', startDate: 'Start date', paymentPlan: 'Payment plan', educationLevel: 'Education level', studyMode: 'Study mode', delivery: 'Delivery', partner: 'University partner' };\n\nconst bundles = $('Known contact?').all();\nconst calls = $('Measure speaker turns').all();\nreturn $input.all().map((item, i) => {\n  const found = item.json.output;\n  const bundle = bundles[i].json;\n  const call = calls.find((c) => c.json.phone === bundle.contact.phone).json;\n  const cohort = bundle.cohorts.find((c) => c.programme === found.course && c.startDate === found.startDate);\n  const accepted = {\n    course: COURSES.includes(found.course),\n    startDate: Boolean(cohort),\n    paymentPlan: PLANS.includes(found.paymentPlan),\n    educationLevel: EDUCATION.includes(found.educationLevel),\n    studyMode: cohort ? cohort.studyMode === found.studyMode : ['part_time', 'full_time'].includes(found.studyMode),\n    delivery: cohort ? cohort.delivery === found.delivery : ['remote', 'in_person'].includes(found.delivery),\n    partner: cohort ? cohort.partner === found.partner : bundle.cohorts.some((c) => c.partner === found.partner),\n  };\n  const fields = {};\n  const flagged = [];\n  for (const [name, ok] of Object.entries(accepted)) {\n    fields[name] = ok ? found[name] : null;\n    if (!ok && found[name]) flagged.push(name);\n  }\n  const line = (name) => {\n    if (fields[name] !== null) return LABELS[name] + ': ' + fields[name];\n    if (flagged.includes(name)) return LABELS[name] + ': CHECK. The call gave \"' + found[name] + '\", which matches neither the course sheet nor the known options.';\n    return LABELS[name] + ': not stated';\n  };\n  return {\n    json: {\n      contactId: bundle.contact.id,\n      name: bundle.contact.firstName + ' ' + bundle.contact.lastName,\n      email: bundle.contact.email,\n      ownerId: bundle.owner.id,\n      ownerEmail: bundle.owner.email,\n      callId: call.callId,\n      callStartedAt: call.startedAt,\n      fields,\n      flagged,\n      callNote: ['Summary: ' + found.summary, ...Object.keys(LABELS).map(line), 'Objections: ' + (found.objections.join(', ') || 'none')].join('\\n'),\n      coaching: {\n        call_id: String(call.callId),\n        call_date: call.startedAt.slice(0, 10),\n        adviser: call.adviserName,\n        adviser_turns: call.adviser.turns,\n        adviser_words: call.adviser.words,\n        adviser_avg_words_per_turn: call.adviser.avgWordsPerTurn,\n        adviser_word_share: call.adviser.wordShare,\n        prospect_turns: call.prospect.turns,\n        prospect_words: call.prospect.words,\n        prospect_avg_words_per_turn: call.prospect.avgWordsPerTurn,\n        prospect_word_share: call.prospect.wordShare,\n        talk_time_ms: call.talkTimeMs,\n        duration_ms: call.durationMs,\n        discovery: found.stages.discovery,\n        course_detail: found.stages.courseDetail,\n        tailored_pitch: found.stages.tailoredPitch,\n        objections_handled: found.stages.objectionsHandled,\n        close: found.stages.close,\n        objections: found.objections.join('; '),\n        focus_topics_heard: found.focusTopicsHeard.join('; '),\n      },\n    },\n    pairedItem: i,\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2964,
+        0
+      ],
+      "id": "ebf40809-090e-4ec1-a89d-2e0b19c4f987",
+      "name": "Check extraction against the sheet"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.referenceSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "call_coaching"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "call_id": "={{ $json.coaching.call_id }}",
+            "call_date": "={{ $json.coaching.call_date }}",
+            "adviser": "={{ $json.coaching.adviser }}",
+            "adviser_turns": "={{ $json.coaching.adviser_turns }}",
+            "adviser_words": "={{ $json.coaching.adviser_words }}",
+            "adviser_avg_words_per_turn": "={{ $json.coaching.adviser_avg_words_per_turn }}",
+            "adviser_word_share": "={{ $json.coaching.adviser_word_share }}",
+            "prospect_turns": "={{ $json.coaching.prospect_turns }}",
+            "prospect_words": "={{ $json.coaching.prospect_words }}",
+            "prospect_avg_words_per_turn": "={{ $json.coaching.prospect_avg_words_per_turn }}",
+            "prospect_word_share": "={{ $json.coaching.prospect_word_share }}",
+            "talk_time_ms": "={{ $json.coaching.talk_time_ms }}",
+            "duration_ms": "={{ $json.coaching.duration_ms }}",
+            "discovery": "={{ $json.coaching.discovery }}",
+            "course_detail": "={{ $json.coaching.course_detail }}",
+            "tailored_pitch": "={{ $json.coaching.tailored_pitch }}",
+            "objections_handled": "={{ $json.coaching.objections_handled }}",
+            "close": "={{ $json.coaching.close }}",
+            "objections": "={{ $json.coaching.objections }}",
+            "focus_topics_heard": "={{ $json.coaching.focus_topics_heard }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "call_id",
+              "displayName": "call_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "call_date",
+              "displayName": "call_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "adviser",
+              "displayName": "adviser",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "adviser_turns",
+              "displayName": "adviser_turns",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "adviser_words",
+              "displayName": "adviser_words",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "adviser_avg_words_per_turn",
+              "displayName": "adviser_avg_words_per_turn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "adviser_word_share",
+              "displayName": "adviser_word_share",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "prospect_turns",
+              "displayName": "prospect_turns",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "prospect_words",
+              "displayName": "prospect_words",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "prospect_avg_words_per_turn",
+              "displayName": "prospect_avg_words_per_turn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "prospect_word_share",
+              "displayName": "prospect_word_share",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "talk_time_ms",
+              "displayName": "talk_time_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "duration_ms",
+              "displayName": "duration_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "discovery",
+              "displayName": "discovery",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "course_detail",
+              "displayName": "course_detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tailored_pitch",
+              "displayName": "tailored_pitch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "objections_handled",
+              "displayName": "objections_handled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "close",
+              "displayName": "close",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "objections",
+              "displayName": "objections",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "focus_topics_heard",
+              "displayName": "focus_topics_heard",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3406,
+        0
+      ],
+      "id": "d16daed5-9bf8-4910-a820-dd49a7c739e1",
+      "name": "Add coaching row",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "admCredGoogleSheets",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $json.ownerEmail }}",
+        "subject": "={{ 'Review the call note: ' + $json.name }}",
+        "message": "={{ 'A draft call note is ready. Correct anything the transcript or the draft got wrong, then submit. Nothing is saved to HubSpot until you do.' + ($json.flagged.length ? ' ' + $json.flagged.length + ' detail(s) from the call matched neither the course sheet nor the known options and are marked CHECK.' : '') }}",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Call note",
+              "fieldType": "textarea",
+              "defaultValue": "={{ $json.callNote }}",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Course",
+              "fieldType": "dropdown",
+              "defaultValue": "={{ $json.fields.course ?? $('Known contact?').item.json.contact.programme }}",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "cyber_security"
+                  },
+                  {
+                    "option": "data_science_ai"
+                  },
+                  {
+                    "option": "software_engineering"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Start date",
+              "defaultValue": "={{ $json.fields.startDate ?? '' }}"
+            },
+            {
+              "fieldLabel": "Payment plan",
+              "fieldType": "dropdown",
+              "defaultValue": "={{ $json.fields.paymentPlan ?? '' }}",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "upfront"
+                  },
+                  {
+                    "option": "instalments_6"
+                  },
+                  {
+                    "option": "instalments_12"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Education level",
+              "fieldType": "dropdown",
+              "defaultValue": "={{ $json.fields.educationLevel ?? '' }}",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "degree"
+                  },
+                  {
+                    "option": "no_degree"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Study mode",
+              "fieldType": "dropdown",
+              "defaultValue": "={{ $json.fields.studyMode ?? '' }}",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "part_time"
+                  },
+                  {
+                    "option": "full_time"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Delivery",
+              "fieldType": "dropdown",
+              "defaultValue": "={{ $json.fields.delivery ?? '' }}",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "remote"
+                  },
+                  {
+                    "option": "in_person"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "University partner",
+              "fieldType": "dropdown",
+              "defaultValue": "={{ $json.fields.partner ?? '' }}",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Partner University A"
+                  },
+                  {
+                    "option": "Partner University B"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        104,
+        740
+      ],
+      "id": "79b6aaa5-21f2-4ff8-ab98-b6ed74299e95",
+      "name": "Ask adviser to review call note",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "admCredGmailShared",
+          "name": "Gmail (shared enquiry inbox)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.referenceSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "course_documents"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        740
+      ],
+      "id": "a478c598-de5d-4a31-a9d1-bc2d7b130945",
+      "name": "Get course documents",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "admCredGoogleSheets",
+          "name": "Google Sheets"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "={{ $('Config').first().json.followUpTemplateDocId }}"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        884,
+        740
+      ],
+      "id": "a4a13d49-4065-4e27-a528-19d7eec8557f",
+      "name": "Get follow-up email template",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "admCredGoogleDocs",
+          "name": "Google Docs"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rule node. The follow-up email is a template the team wrote; no model writes\n// it. The details the adviser has just reviewed fill its variables. The fee\n// and the cutoff come from the cohort on the course sheet, and the outline,\n// timetable and fee sheet from the row of the documents tab for that course,\n// study mode and delivery. The email counts as filled only when no variable is\n// left: if a detail is missing, or matches no cohort, the draft says so.\n// Only details that have a value become contact properties, so a field the\n// adviser left empty never blanks what HubSpot already holds.\nconst COURSE = { cyber_security: 'Cyber Security', data_science_ai: 'Data Science & AI', software_engineering: 'Software Engineering' };\nconst PLAN = { upfront: 'Full fee upfront', instalments_6: 'Six instalments', instalments_12: 'Twelve instalments' };\nconst STUDY = { part_time: 'part time', full_time: 'full time' };\nconst DELIVERY = { remote: 'remote', in_person: 'in person' };\nconst ENTRY = {\n  degree: 'Your degree meets the entry requirement, so the next step is the student agreement.',\n  no_degree: 'As you do not hold a degree, entry is by the alternative route. The next step is the designated preparatory courses, and I will send the details separately.',\n};\nconst PROPERTY = { course: 'programme_interest', startDate: 'cohort_start_date', paymentPlan: 'payment_plan', educationLevel: 'education_level', studyMode: 'study_mode', delivery: 'delivery_method', partner: 'university_partner' };\nconst MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];\nconst longDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return d + ' ' + MONTHS[m - 1] + ' ' + y; };\nconst thousands = (n) => String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',');\n\nconst template = $input.first().json.content;\nconst documents = $('Get course documents').all().map((row) => row.json);\nconst bundles = $('Known contact?').all();\nconst checks = $('Check extraction against the sheet').all();\nreturn $('Ask adviser to review call note').all().map((review, i) => {\n  const form = review.json.data;\n  const { contact, owner, cohorts } = bundles[i].json;\n  const reviewed = {\n    course: form['Course'], startDate: form['Start date'], paymentPlan: form['Payment plan'], educationLevel: form['Education level'],\n    studyMode: form['Study mode'], delivery: form['Delivery'], partner: form['University partner'],\n  };\n  const cohort = cohorts.find((c) => c.programme === reviewed.course && c.startDate === reviewed.startDate && c.studyMode === reviewed.studyMode && c.delivery === reviewed.delivery && c.partner === reviewed.partner);\n  const docs = documents.find((row) => row.programme === reviewed.course && row.study_mode === reviewed.studyMode && row.delivery === reviewed.delivery);\n  const values = cohort && docs ? {\n    first_name: contact.firstName,\n    course: COURSE[cohort.programme],\n    partner: cohort.partner,\n    study_mode: STUDY[cohort.studyMode],\n    delivery: DELIVERY[cohort.delivery],\n    start_date: longDate(cohort.startDate),\n    application_cutoff: longDate(cohort.applicationCutoff),\n    fee: thousands(cohort.price),\n    payment_plan: PLAN[reviewed.paymentPlan],\n    outline_url: docs.outline_url,\n    timetable_url: docs.timetable_url,\n    fee_sheet_url: docs.fee_sheet_url,\n    entry_paragraph: ENTRY[reviewed.educationLevel],\n    adviser_first_name: owner.name.split(' ')[0],\n  } : {};\n  const filled = template.replace(/\\{\\{(\\w+)\\}\\}/g, (whole, key) => values[key] ?? whole);\n  const templateOk = !/\\{\\{\\w+\\}\\}/.test(filled);\n  const [subjectLine, ...body] = filled.split('\\n');\n  return {\n    json: {\n      contactId: contact.id,\n      email: contact.email,\n      name: checks[i].json.name,\n      ownerId: owner.id,\n      callStartedAt: checks[i].json.callStartedAt,\n      callNote: form['Call note'],\n      templateOk,\n      emailSubject: templateOk ? subjectLine.replace(/^Subject: /, '') : 'CHECK: the follow-up email was not filled',\n      emailBody: templateOk ? body.join('\\n').trim() : 'The template is filled only when the course, start date, study mode, delivery and partner match a cohort on the course sheet and the payment plan and education level are known. Complete the details on the contact, or write this email by hand.',\n      properties: Object.fromEntries(Object.entries(PROPERTY).filter(([key]) => reviewed[key]).map(([key, property]) => [property, reviewed[key]])),\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1196,
+        740
+      ],
+      "id": "c6b1074e-887d-4ba3-a018-fbfb68b39b08",
+      "name": "Fill the follow-up email template"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.hubapi.com/crm/v3/objects/notes",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: { hs_timestamp: $json.callStartedAt, hubspot_owner_id: $json.ownerId, hs_note_body: '<p><strong>Call note, reviewed by the adviser.</strong></p><p>' + $json.callNote.replace(/\\n/g, '<br>') + '</p><p><strong>Follow-up email draft, not sent.</strong></p><p>Subject: ' + $json.emailSubject + '</p><p>' + $json.emailBody.replace(/\\n/g, '<br>') + '</p>' }, associations: [{ to: { id: $json.contactId }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 202 }] }] }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1560,
+        740
+      ],
+      "id": "b9401c59-9a4e-404b-a5f3-df5c8d577324",
+      "name": "Save call note and email draft",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.hubapi.com/crm/v3/objects/contacts/{{ $('Fill the follow-up email template').item.json.contactId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: $('Fill the follow-up email template').item.json.properties }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1820,
+        740
+      ],
+      "id": "fa97dc2f-52cc-4a3c-a7ef-96de93320737",
+      "name": "Update contact properties",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "engagement",
+        "type": "task",
+        "dueDate": "={{ $('Fill the follow-up email template').item.json.callStartedAt }}",
+        "metadata": {
+          "body": "The reviewed call note is saved on this contact, with the follow-up email beneath it if the details were complete. Nothing has been sent: send the email from your own inbox.",
+          "forObjectType": "CONTACT",
+          "status": "NOT_STARTED",
+          "subject": "={{ ($('Fill the follow-up email template').item.json.templateOk ? 'Send the follow-up email: ' : 'Complete the course details: ') + $('Fill the follow-up email template').item.json.name }}"
+        },
+        "additionalFields": {
+          "associations": {
+            "contactIds": "={{ $('Fill the follow-up email template').item.json.contactId }}",
+            "ownerId": "={{ $('Fill the follow-up email template').item.json.ownerId }}"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        2080,
+        740
+      ],
+      "id": "638a0f20-ade4-4a63-a9f9-e3cd8c2d5aca",
+      "name": "Create follow-up task",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Dialpad transcript ready": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Verify Dialpad signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Dialpad signature": {
+      "main": [
+        [
+          {
+            "node": "Calls over five minutes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calls over five minutes": {
+      "main": [
+        [
+          {
+            "node": "Get transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get transcript": {
+      "main": [
+        [
+          {
+            "node": "Measure speaker turns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Measure speaker turns": {
+      "main": [
+        [
+          {
+            "node": "Get contact and course context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get contact and course context": {
+      "main": [
+        [
+          {
+            "node": "Known contact?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Known contact?": {
+      "main": [
+        [
+          {
+            "node": "Get this month's coaching focus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get this month's coaching focus": {
+      "main": [
+        [
+          {
+            "node": "Extract call record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract call record",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract call record": {
+      "main": [
+        [
+          {
+            "node": "Check extraction against the sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check extraction against the sheet": {
+      "main": [
+        [
+          {
+            "node": "Add coaching row",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ask adviser to review call note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask adviser to review call note": {
+      "main": [
+        [
+          {
+            "node": "Get course documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get course documents": {
+      "main": [
+        [
+          {
+            "node": "Get follow-up email template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get follow-up email template": {
+      "main": [
+        [
+          {
+            "node": "Fill the follow-up email template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fill the follow-up email template": {
+      "main": [
+        [
+          {
+            "node": "Save call note and email draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save call note and email draft": {
+      "main": [
+        [
+          {
+            "node": "Update contact properties",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update contact properties": {
+      "main": [
+        [
+          {
+            "node": "Create follow-up task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Dialpad transcript ready": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "text/plain",
+            "user-agent": "Dialpad"
+          },
+          "params": {},
+          "query": {},
+          "body": "<call event 1, signed by Dialpad: header.payload.signature>",
+          "webhookUrl": "https://n8n.example.org/webhook/dialpad-call-transcription",
+          "executionMode": "production"
+        }
+      },
+      {
+        "json": {
+          "headers": {
+            "content-type": "text/plain",
+            "user-agent": "Dialpad"
+          },
+          "params": {},
+          "query": {},
+          "body": "<call event 2, signed by Dialpad: header.payload.signature>",
+          "webhookUrl": "https://n8n.example.org/webhook/dialpad-call-transcription",
+          "executionMode": "production"
+        }
+      },
+      {
+        "json": {
+          "headers": {
+            "content-type": "text/plain",
+            "user-agent": "Dialpad"
+          },
+          "params": {},
+          "query": {},
+          "body": "<call event 3, signed by Dialpad: header.payload.signature>",
+          "webhookUrl": "https://n8n.example.org/webhook/dialpad-call-transcription",
+          "executionMode": "production"
+        }
+      },
+      {
+        "json": {
+          "headers": {
+            "content-type": "text/plain",
+            "user-agent": "Dialpad"
+          },
+          "params": {},
+          "query": {},
+          "body": "<call event 4, signed by Dialpad: header.payload.signature>",
+          "webhookUrl": "https://n8n.example.org/webhook/dialpad-call-transcription",
+          "executionMode": "production"
+        }
+      }
+    ],
+    "Verify Dialpad signature": [
+      {
+        "json": {
+          "payload": {
+            "call_id": 5100200300400501,
+            "state": "call_transcription",
+            "direction": "outbound",
+            "date_started": 1790884800000,
+            "date_connected": 1790884812000,
+            "date_ended": 1790887932000,
+            "duration": 3120000,
+            "total_duration": 3132000,
+            "talk_time": 2980000,
+            "external_number": "+13035550188",
+            "internal_number": "+12025550101",
+            "contact": {
+              "phone": "+13035550188",
+              "type": "local",
+              "id": "dp-contact-106",
+              "name": "Tomas Okafor",
+              "email": ""
+            },
+            "target": {
+              "phone": "+12025550101",
+              "type": "user",
+              "id": 5900000000007003,
+              "name": "Casey Ward",
+              "email": "casey.ward@example.org",
+              "office_id": 4700000000000001
+            },
+            "was_recorded": true,
+            "event_timestamp": 1790888040000
+          }
+        }
+      },
+      {
+        "json": {
+          "payload": {
+            "call_id": 5100200300400502,
+            "state": "call_transcription",
+            "direction": "outbound",
+            "date_started": 1790889000000,
+            "date_connected": 1790889012000,
+            "date_ended": 1790889052000,
+            "duration": 40000,
+            "total_duration": 52000,
+            "talk_time": 31000,
+            "external_number": "+12025550143",
+            "internal_number": "+12025550101",
+            "contact": {
+              "phone": "+12025550143",
+              "type": "local",
+              "id": "dp-contact-101",
+              "name": "Alex Rivera",
+              "email": ""
+            },
+            "target": {
+              "phone": "+12025550101",
+              "type": "user",
+              "id": 5900000000007003,
+              "name": "Casey Ward",
+              "email": "casey.ward@example.org",
+              "office_id": 4700000000000001
+            },
+            "was_recorded": true,
+            "event_timestamp": 1790889160000
+          }
+        }
+      },
+      {
+        "json": {
+          "payload": {
+            "call_id": 5100200300400503,
+            "state": "call_transcription",
+            "direction": "outbound",
+            "date_started": 1790892000000,
+            "date_connected": 1790892012000,
+            "date_ended": 1790892912000,
+            "duration": 900000,
+            "total_duration": 912000,
+            "talk_time": 840000,
+            "external_number": "+17025550133",
+            "internal_number": "+12025550102",
+            "contact": {
+              "phone": "+17025550133",
+              "type": "local",
+              "id": "dp-contact-900",
+              "name": "Unknown caller",
+              "email": ""
+            },
+            "target": {
+              "phone": "+12025550102",
+              "type": "user",
+              "id": 5900000000007004,
+              "name": "Devon Hart",
+              "email": "devon.hart@example.org",
+              "office_id": 4700000000000001
+            },
+            "was_recorded": true,
+            "event_timestamp": 1790893020000
+          }
+        }
+      },
+      {
+        "json": {
+          "payload": {
+            "call_id": 5100200300400504,
+            "state": "call_transcription",
+            "direction": "outbound",
+            "date_started": 1790895600000,
+            "date_connected": 1790895612000,
+            "date_ended": 1790896812000,
+            "duration": 1200000,
+            "total_duration": 1212000,
+            "talk_time": 1100000,
+            "external_number": "+14155550162",
+            "internal_number": "+12025550102",
+            "contact": {
+              "phone": "+14155550162",
+              "type": "local",
+              "id": "dp-contact-104",
+              "name": "Sam Chen",
+              "email": ""
+            },
+            "target": {
+              "phone": "+12025550102",
+              "type": "user",
+              "id": 5900000000007004,
+              "name": "Devon Hart",
+              "email": "devon.hart@example.org",
+              "office_id": 4700000000000001
+            },
+            "was_recorded": true,
+            "event_timestamp": 1790896920000
+          }
+        }
+      }
+    ],
+    "Get transcript": [
+      {
+        "json": {
+          "call_id": 5100200300400501,
+          "lines": [
+            {
+              "name": "Casey Ward",
+              "time": "2026-10-01T20:00:20.000Z",
+              "type": "transcript",
+              "user_id": 5900000000007003,
+              "content": "Thanks for making the time, Tomas. What made you look at Software Engineering?"
+            },
+            {
+              "name": "Tomas Okafor",
+              "time": "2026-10-01T20:00:55.000Z",
+              "type": "transcript",
+              "contact_id": "dp-contact-106",
+              "content": "I have a degree in accounting, but I have been teaching myself to code for two years and I want structure."
+            },
+            {
+              "name": "Tomas Okafor",
+              "time": "2026-10-01T20:01:30.000Z",
+              "type": "transcript",
+              "contact_id": "dp-contact-106",
+              "content": "I also need something part time because I work."
+            },
+            {
+              "name": "Casey Ward",
+              "time": "2026-10-01T20:02:05.000Z",
+              "type": "transcript",
+              "user_id": 5900000000007003,
+              "content": "That fits the part-time remote course with Partner University A, which starts on 7 December."
+            },
+            {
+              "name": "Tomas Okafor",
+              "time": "2026-10-01T20:02:40.000Z",
+              "type": "transcript",
+              "contact_id": "dp-contact-106",
+              "content": "How much is it, and can I pay it all at once?"
+            },
+            {
+              "name": "Casey Ward",
+              "time": "2026-10-01T20:03:15.000Z",
+              "type": "transcript",
+              "user_id": 5900000000007003,
+              "content": "The fee is 15,000 and yes, you can pay upfront."
+            },
+            {
+              "name": "Tomas Okafor",
+              "time": "2026-10-01T20:02:40.000Z",
+              "type": "moment",
+              "contact_id": "dp-contact-106",
+              "content": "pricing"
+            },
+            {
+              "name": "Casey Ward",
+              "time": "2026-10-01T20:03:50.000Z",
+              "type": "transcript",
+              "user_id": 5900000000007003,
+              "content": "Paying upfront means one payment two weeks before the start."
+            },
+            {
+              "name": "Tomas Okafor",
+              "time": "2026-10-01T20:04:25.000Z",
+              "type": "transcript",
+              "contact_id": "dp-contact-106",
+              "content": "I am worried about keeping up with the workload."
+            },
+            {
+              "name": "Casey Ward",
+              "time": "2026-10-01T20:05:00.000Z",
+              "type": "transcript",
+              "user_id": 5900000000007003,
+              "content": "Most part-time students study about fifteen hours a week, and sessions are recorded."
+            },
+            {
+              "name": "Tomas Okafor",
+              "time": "2026-10-01T20:05:35.000Z",
+              "type": "transcript",
+              "contact_id": "dp-contact-106",
+              "content": "That works. I would like to go ahead with the December intake."
+            },
+            {
+              "name": "Casey Ward",
+              "time": "2026-10-01T20:06:10.000Z",
+              "type": "transcript",
+              "user_id": 5900000000007003,
+              "content": "Great. I will send the agreement and the payment details today."
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "call_id": 5100200300400503,
+          "lines": [
+            {
+              "name": "Devon Hart",
+              "time": "2026-10-01T22:00:15.000Z",
+              "type": "transcript",
+              "user_id": 5900000000007004,
+              "content": "Admissions, Devon speaking."
+            },
+            {
+              "name": "Unknown caller",
+              "time": "2026-10-01T22:00:21.000Z",
+              "type": "transcript",
+              "contact_id": "dp-contact-900",
+              "content": "Hi, I saw your advert and wanted to ask about courses."
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "call_id": 5100200300400504,
+          "lines": [
+            {
+              "name": "Devon Hart",
+              "time": "2026-10-01T23:00:20.000Z",
+              "type": "transcript",
+              "user_id": 5900000000007004,
+              "content": "Thanks for calling back, Sam. Shall we go through the part-time timetable?"
+            },
+            {
+              "name": "Sam Chen",
+              "time": "2026-10-01T23:00:50.000Z",
+              "type": "transcript",
+              "contact_id": "dp-contact-104",
+              "content": "Yes please. I think I want the intake that starts in the middle of December."
+            },
+            {
+              "name": "Devon Hart",
+              "time": "2026-10-01T23:01:20.000Z",
+              "type": "transcript",
+              "user_id": 5900000000007004,
+              "content": "We can look at that, and at the instalment plans."
+            },
+            {
+              "name": "Sam Chen",
+              "time": "2026-10-01T23:01:50.000Z",
+              "type": "transcript",
+              "contact_id": "dp-contact-104",
+              "content": "Good. Nine instalments would suit me."
+            }
+          ]
+        }
+      }
+    ],
+    "Get contact and course context": [
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "106",
+            "email": "tomas.okafor@example.com",
+            "firstName": "Tomas",
+            "lastName": "Okafor",
+            "phone": "+13035550188",
+            "programme": "software_engineering",
+            "region": "us",
+            "studyMode": "part_time",
+            "leadStatus": "WARM",
+            "entryRoute": "standard",
+            "cohortStartDate": null,
+            "paymentPlan": null
+          },
+          "owner": {
+            "id": "7003",
+            "name": "Casey Ward",
+            "email": "casey.ward@example.org"
+          },
+          "recentNotes": [
+            {
+              "at": "2026-09-29T19:30:00.000Z",
+              "text": "First call. Self-taught developer who wants a structured part-time route."
+            }
+          ],
+          "cohorts": [
+            {
+              "programme": "software_engineering",
+              "partner": "Partner University A",
+              "region": "us",
+              "studyMode": "part_time",
+              "delivery": "remote",
+              "startDate": "2026-12-07",
+              "applicationCutoff": "2026-11-27",
+              "price": 15000
+            }
+          ],
+          "webinars": [
+            {
+              "id": "W3",
+              "title": "Ask an adviser: part-time study",
+              "date": "2026-10-21",
+              "time": "19:00",
+              "timezone": "Australia/Sydney"
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "found": false,
+          "lookedUp": "+17025550133"
+        }
+      },
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "104",
+            "email": "sam.chen@example.com",
+            "firstName": "Sam",
+            "lastName": "Chen",
+            "phone": "+14155550162",
+            "programme": "software_engineering",
+            "region": "us",
+            "studyMode": "part_time",
+            "leadStatus": "OPEN",
+            "entryRoute": "standard",
+            "cohortStartDate": null,
+            "paymentPlan": null
+          },
+          "owner": {
+            "id": "7004",
+            "name": "Devon Hart",
+            "email": "devon.hart@example.org"
+          },
+          "recentNotes": [],
+          "cohorts": [
+            {
+              "programme": "software_engineering",
+              "partner": "Partner University A",
+              "region": "us",
+              "studyMode": "part_time",
+              "delivery": "remote",
+              "startDate": "2026-12-07",
+              "applicationCutoff": "2026-11-27",
+              "price": 15000
+            }
+          ],
+          "webinars": [
+            {
+              "id": "W3",
+              "title": "Ask an adviser: part-time study",
+              "date": "2026-10-21",
+              "time": "19:00",
+              "timezone": "Australia/Sydney"
+            }
+          ]
+        }
+      }
+    ],
+    "Get this month's coaching focus": [
+      {
+        "json": {
+          "row_number": 11,
+          "month": "2026-10",
+          "topics": "payment plans; workload; career outcomes"
+        }
+      },
+      {
+        "json": {
+          "row_number": 11,
+          "month": "2026-10",
+          "topics": "payment plans; workload; career outcomes"
+        }
+      }
+    ],
+    "Extract call record": [
+      {
+        "json": {
+          "output": {
+            "summary": "Tomas has a degree in accounting and has taught himself to code. He wants structure and needs to study part time around work. He chose the December part-time remote Software Engineering intake and will pay the full fee upfront.",
+            "course": "software_engineering",
+            "startDate": "2026-12-07",
+            "paymentPlan": "upfront",
+            "educationLevel": "degree",
+            "studyMode": "part_time",
+            "delivery": "remote",
+            "partner": "Partner University A",
+            "objections": [
+              "workload"
+            ],
+            "stages": {
+              "discovery": true,
+              "courseDetail": true,
+              "tailoredPitch": true,
+              "objectionsHandled": true,
+              "close": true
+            },
+            "focusTopicsHeard": [
+              "payment plans",
+              "workload"
+            ]
+          }
+        }
+      },
+      {
+        "json": {
+          "output": {
+            "summary": "Sam wants the part-time Software Engineering course and asked about spreading the cost.",
+            "course": "software_engineering",
+            "startDate": "2026-12-14",
+            "paymentPlan": "instalments_9",
+            "educationLevel": "",
+            "studyMode": "part_time",
+            "delivery": "",
+            "partner": "",
+            "objections": [],
+            "stages": {
+              "discovery": false,
+              "courseDetail": true,
+              "tailoredPitch": false,
+              "objectionsHandled": false,
+              "close": false
+            },
+            "focusTopicsHeard": [
+              "payment plans"
+            ]
+          }
+        }
+      }
+    ],
+    "Add coaching row": [
+      {
+        "json": {
+          "call_id": "5100200300400501",
+          "call_date": "2026-10-01",
+          "adviser": "Casey Ward",
+          "adviser_turns": 5,
+          "adviser_words": 72,
+          "adviser_avg_words_per_turn": 14.4,
+          "adviser_word_share": 53,
+          "prospect_turns": 4,
+          "prospect_words": 63,
+          "prospect_avg_words_per_turn": 15.8,
+          "prospect_word_share": 47,
+          "talk_time_ms": 2980000,
+          "duration_ms": 3120000,
+          "discovery": true,
+          "course_detail": true,
+          "tailored_pitch": true,
+          "objections_handled": true,
+          "close": true,
+          "objections": "workload",
+          "focus_topics_heard": "payment plans; workload"
+        }
+      },
+      {
+        "json": {
+          "call_id": "5100200300400504",
+          "call_date": "2026-10-01",
+          "adviser": "Devon Hart",
+          "adviser_turns": 2,
+          "adviser_words": 22,
+          "adviser_avg_words_per_turn": 11,
+          "adviser_word_share": 51,
+          "prospect_turns": 2,
+          "prospect_words": 21,
+          "prospect_avg_words_per_turn": 10.5,
+          "prospect_word_share": 49,
+          "talk_time_ms": 1100000,
+          "duration_ms": 1200000,
+          "discovery": false,
+          "course_detail": true,
+          "tailored_pitch": false,
+          "objections_handled": false,
+          "close": false,
+          "objections": "",
+          "focus_topics_heard": "payment plans"
+        }
+      }
+    ],
+    "Ask adviser to review call note": [
+      {
+        "json": {
+          "data": {
+            "Call note": "Summary: Tomas has a degree in accounting and has taught himself to code. He wants structure and needs to study part time around shift work. He chose the December part-time remote Software Engineering intake and will pay the full fee upfront.\nCourse: software_engineering\nStart date: 2026-12-07\nPayment plan: upfront\nEducation level: degree\nStudy mode: part_time\nDelivery: remote\nUniversity partner: Partner University A\nObjections: workload",
+            "Course": "software_engineering",
+            "Start date": "2026-12-07",
+            "Payment plan": "upfront",
+            "Education level": "degree",
+            "Study mode": "part_time",
+            "Delivery": "remote",
+            "University partner": "Partner University A"
+          }
+        }
+      },
+      {
+        "json": {
+          "data": {
+            "Call note": "Summary: Sam wants the part-time remote Software Engineering intake that starts on 7 December 2026, on the six-instalment plan.\nCourse: software_engineering\nStart date: 2026-12-07\nPayment plan: instalments_6\nEducation level: not stated\nStudy mode: part_time\nDelivery: remote\nUniversity partner: Partner University A\nObjections: none",
+            "Course": "software_engineering",
+            "Start date": "2026-12-07",
+            "Payment plan": "instalments_6",
+            "Education level": "",
+            "Study mode": "part_time",
+            "Delivery": "remote",
+            "University partner": "Partner University A"
+          }
+        }
+      }
+    ],
+    "Get course documents": [
+      {
+        "json": {
+          "row_number": 2,
+          "programme": "data_science_ai",
+          "study_mode": "part_time",
+          "delivery": "remote",
+          "outline_url": "https://docs.example.org/outlines/data-science-ai.pdf",
+          "timetable_url": "https://docs.example.org/timetables/data-science-ai-part-time-remote.pdf",
+          "fee_sheet_url": "https://docs.example.org/fees/data-science-ai.pdf"
+        }
+      },
+      {
+        "json": {
+          "row_number": 3,
+          "programme": "data_science_ai",
+          "study_mode": "full_time",
+          "delivery": "in_person",
+          "outline_url": "https://docs.example.org/outlines/data-science-ai.pdf",
+          "timetable_url": "https://docs.example.org/timetables/data-science-ai-full-time-in-person.pdf",
+          "fee_sheet_url": "https://docs.example.org/fees/data-science-ai.pdf"
+        }
+      },
+      {
+        "json": {
+          "row_number": 4,
+          "programme": "cyber_security",
+          "study_mode": "part_time",
+          "delivery": "remote",
+          "outline_url": "https://docs.example.org/outlines/cyber-security.pdf",
+          "timetable_url": "https://docs.example.org/timetables/cyber-security-part-time-remote.pdf",
+          "fee_sheet_url": "https://docs.example.org/fees/cyber-security.pdf"
+        }
+      },
+      {
+        "json": {
+          "row_number": 5,
+          "programme": "cyber_security",
+          "study_mode": "full_time",
+          "delivery": "remote",
+          "outline_url": "https://docs.example.org/outlines/cyber-security.pdf",
+          "timetable_url": "https://docs.example.org/timetables/cyber-security-full-time-remote.pdf",
+          "fee_sheet_url": "https://docs.example.org/fees/cyber-security.pdf"
+        }
+      },
+      {
+        "json": {
+          "row_number": 6,
+          "programme": "software_engineering",
+          "study_mode": "part_time",
+          "delivery": "remote",
+          "outline_url": "https://docs.example.org/outlines/software-engineering.pdf",
+          "timetable_url": "https://docs.example.org/timetables/software-engineering-part-time-remote.pdf",
+          "fee_sheet_url": "https://docs.example.org/fees/software-engineering.pdf"
+        }
+      }
+    ],
+    "Get follow-up email template": [
+      {
+        "json": {
+          "documentId": "synthetic-follow-up-template-doc",
+          "content": "Subject: Your {{course}} place: next steps\n\nHi {{first_name}},\n\nThanks for your time today. Here is what we agreed.\n\nCourse: {{course}} with {{partner}}\nStudy: {{study_mode}}, {{delivery}}\nStart date: {{start_date}}\nApply by: {{application_cutoff}}\nFee: {{fee}}\nPayment plan: {{payment_plan}}\n\nCourse outline: {{outline_url}}\nTimetable: {{timetable_url}}\nFees and payment plans: {{fee_sheet_url}}\n\n{{entry_paragraph}}\n\n{{adviser_first_name}}"
+        }
+      }
+    ],
+    "Save call note and email draft": [
+      {
+        "json": {
+          "id": "9321",
+          "properties": {
+            "hs_timestamp": "2026-10-01T20:00:00.000Z",
+            "hubspot_owner_id": "7003"
+          },
+          "createdAt": "2026-10-01T22:00:00.000Z",
+          "archived": false
+        }
+      },
+      {
+        "json": {
+          "id": "9322",
+          "properties": {
+            "hs_timestamp": "2026-10-01T23:00:00.000Z",
+            "hubspot_owner_id": "7004"
+          },
+          "createdAt": "2026-10-02T01:00:00.000Z",
+          "archived": false
+        }
+      }
+    ],
+    "Update contact properties": [
+      {
+        "json": {
+          "id": "106",
+          "properties": {
+            "programme_interest": "software_engineering",
+            "cohort_start_date": "2026-12-07",
+            "payment_plan": "upfront",
+            "education_level": "degree",
+            "study_mode": "part_time",
+            "delivery_method": "remote",
+            "university_partner": "Partner University A"
+          },
+          "createdAt": "2026-08-11T03:20:00.000Z",
+          "updatedAt": "2026-10-01T22:00:00.000Z",
+          "archived": false
+        }
+      },
+      {
+        "json": {
+          "id": "104",
+          "properties": {
+            "programme_interest": "software_engineering",
+            "cohort_start_date": "2026-12-07",
+            "payment_plan": "instalments_6",
+            "study_mode": "part_time",
+            "delivery_method": "remote",
+            "university_partner": "Partner University A"
+          },
+          "createdAt": "2026-08-11T03:20:00.000Z",
+          "updatedAt": "2026-10-02T01:00:00.000Z",
+          "archived": false
+        }
+      }
+    ],
+    "Create follow-up task": [
+      {
+        "json": {
+          "engagement": {
+            "id": 9421,
+            "type": "TASK",
+            "ownerId": 7003
+          },
+          "associations": {
+            "contactIds": [
+              106
+            ]
+          },
+          "metadata": {
+            "subject": "Send the follow-up email: Tomas Okafor",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      },
+      {
+        "json": {
+          "engagement": {
+            "id": 9422,
+            "type": "TASK",
+            "ownerId": 7004
+          },
+          "associations": {
+            "contactIds": [
+              104
+            ]
+          },
+          "metadata": {
+            "subject": "Complete the course details: Sam Chen",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "adm09ErrorHandler"
+  }
+}

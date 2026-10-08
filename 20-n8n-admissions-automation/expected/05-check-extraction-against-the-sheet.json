@@ -1,0 +1,89 @@
+[
+  {
+    "contactId": "106",
+    "name": "Tomas Okafor",
+    "email": "tomas.okafor@example.com",
+    "ownerId": "7003",
+    "ownerEmail": "casey.ward@example.org",
+    "callId": 5100200300400501,
+    "callStartedAt": "2026-10-01T20:00:00.000Z",
+    "fields": {
+      "course": "software_engineering",
+      "startDate": "2026-12-07",
+      "paymentPlan": "upfront",
+      "educationLevel": "degree",
+      "studyMode": "part_time",
+      "delivery": "remote",
+      "partner": "Partner University A"
+    },
+    "flagged": [],
+    "callNote": "Summary: Tomas has a degree in accounting and has taught himself to code. He wants structure and needs to study part time around work. He chose the December part-time remote Software Engineering intake and will pay the full fee upfront.\nCourse: software_engineering\nStart date: 2026-12-07\nPayment plan: upfront\nEducation level: degree\nStudy mode: part_time\nDelivery: remote\nUniversity partner: Partner University A\nObjections: workload",
+    "coaching": {
+      "call_id": "5100200300400501",
+      "call_date": "2026-10-01",
+      "adviser": "Casey Ward",
+      "adviser_turns": 5,
+      "adviser_words": 72,
+      "adviser_avg_words_per_turn": 14.4,
+      "adviser_word_share": 53,
+      "prospect_turns": 4,
+      "prospect_words": 63,
+      "prospect_avg_words_per_turn": 15.8,
+      "prospect_word_share": 47,
+      "talk_time_ms": 2980000,
+      "duration_ms": 3120000,
+      "discovery": true,
+      "course_detail": true,
+      "tailored_pitch": true,
+      "objections_handled": true,
+      "close": true,
+      "objections": "workload",
+      "focus_topics_heard": "payment plans; workload"
+    }
+  },
+  {
+    "contactId": "104",
+    "name": "Sam Chen",
+    "email": "sam.chen@example.com",
+    "ownerId": "7004",
+    "ownerEmail": "devon.hart@example.org",
+    "callId": 5100200300400504,
+    "callStartedAt": "2026-10-01T23:00:00.000Z",
+    "fields": {
+      "course": "software_engineering",
+      "startDate": null,
+      "paymentPlan": null,
+      "educationLevel": null,
+      "studyMode": "part_time",
+      "delivery": null,
+      "partner": null
+    },
+    "flagged": [
+      "startDate",
+      "paymentPlan"
+    ],
+    "callNote": "Summary: Sam wants the part-time Software Engineering course and asked about spreading the cost.\nCourse: software_engineering\nStart date: CHECK. The call gave \"2026-12-14\", which matches neither the course sheet nor the known options.\nPayment plan: CHECK. The call gave \"instalments_9\", which matches neither the course sheet nor the known options.\nEducation level: not stated\nStudy mode: part_time\nDelivery: not stated\nUniversity partner: not stated\nObjections: none",
+    "coaching": {
+      "call_id": "5100200300400504",
+      "call_date": "2026-10-01",
+      "adviser": "Devon Hart",
+      "adviser_turns": 2,
+      "adviser_words": 22,
+      "adviser_avg_words_per_turn": 11,
+      "adviser_word_share": 51,
+      "prospect_turns": 2,
+      "prospect_words": 21,
+      "prospect_avg_words_per_turn": 10.5,
+      "prospect_word_share": 49,
+      "talk_time_ms": 1100000,
+      "duration_ms": 1200000,
+      "discovery": false,
+      "course_detail": true,
+      "tailored_pitch": false,
+      "objections_handled": false,
+      "close": false,
+      "objections": "",
+      "focus_topics_heard": "payment plans"
+    }
+  }
+]

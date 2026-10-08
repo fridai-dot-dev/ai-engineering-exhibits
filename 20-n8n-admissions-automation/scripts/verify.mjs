@@ -83,6 +83,9 @@ for (const w of workflows) {
     const want = fs.readFileSync(path.join(ROOT, source), 'utf8').trim()
     for (const item of data.pinData[node] ?? []) check(keys.reduce((a, k) => a?.[k], item.json) === want, `${file}: pinned ${node} text differs from ${source}`)
   }
+  for (const { node, index, file: source } of w.jsonPins ?? []) {
+    check(same(data.pinData[node]?.[index]?.json, read(source)), `${file}: pinned ${node} item ${index} differs from ${source}`)
+  }
   if (w.contextPin) {
     for (const item of (data.pinData[w.contextPin] ?? []).filter((i) => i.json.found)) {
       const twin = contextShape.find((b) => b.contact.id === item.json.contact.id)

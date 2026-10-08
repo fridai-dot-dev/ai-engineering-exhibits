@@ -1,0 +1,41 @@
+[
+  {
+    "contactId": "106",
+    "email": "tomas.okafor@example.com",
+    "name": "Tomas Okafor",
+    "ownerId": "7003",
+    "callStartedAt": "2026-10-01T20:00:00.000Z",
+    "callNote": "Summary: Tomas has a degree in accounting and has taught himself to code. He wants structure and needs to study part time around shift work. He chose the December part-time remote Software Engineering intake and will pay the full fee upfront.\nCourse: software_engineering\nStart date: 2026-12-07\nPayment plan: upfront\nEducation level: degree\nStudy mode: part_time\nDelivery: remote\nUniversity partner: Partner University A\nObjections: workload",
+    "templateOk": true,
+    "emailSubject": "Your Software Engineering place: next steps",
+    "emailBody": "Hi Tomas,\n\nThanks for your time today. Here is what we agreed.\n\nCourse: Software Engineering with Partner University A\nStudy: part time, remote\nStart date: 7 December 2026\nApply by: 27 November 2026\nFee: 15,000\nPayment plan: Full fee upfront\n\nCourse outline: https://docs.example.org/outlines/software-engineering.pdf\nTimetable: https://docs.example.org/timetables/software-engineering-part-time-remote.pdf\nFees and payment plans: https://docs.example.org/fees/software-engineering.pdf\n\nYour degree meets the entry requirement, so the next step is the student agreement.\n\nCasey",
+    "properties": {
+      "programme_interest": "software_engineering",
+      "cohort_start_date": "2026-12-07",
+      "payment_plan": "upfront",
+      "education_level": "degree",
+      "study_mode": "part_time",
+      "delivery_method": "remote",
+      "university_partner": "Partner University A"
+    }
+  },
+  {
+    "contactId": "104",
+    "email": "sam.chen@example.com",
+    "name": "Sam Chen",
+    "ownerId": "7004",
+    "callStartedAt": "2026-10-01T23:00:00.000Z",
+    "callNote": "Summary: Sam wants the part-time remote Software Engineering intake that starts on 7 December 2026, on the six-instalment plan.\nCourse: software_engineering\nStart date: 2026-12-07\nPayment plan: instalments_6\nEducation level: not stated\nStudy mode: part_time\nDelivery: remote\nUniversity partner: Partner University A\nObjections: none",
+    "templateOk": false,
+    "emailSubject": "CHECK: the follow-up email was not filled",
+    "emailBody": "The template is filled only when the course, start date, study mode, delivery and partner match a cohort on the course sheet and the payment plan and education level are known. Complete the details on the contact, or write this email by hand.",
+    "properties": {
+      "programme_interest": "software_engineering",
+      "cohort_start_date": "2026-12-07",
+      "payment_plan": "instalments_6",
+      "study_mode": "part_time",
+      "delivery_method": "remote",
+      "university_partner": "Partner University A"
+    }
+  }
+]

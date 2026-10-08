@@ -1,0 +1,68 @@
+[
+  {
+    "callId": 5100200300400501,
+    "startedAt": "2026-10-01T20:00:00.000Z",
+    "phone": "+13035550188",
+    "adviserName": "Casey Ward",
+    "adviserEmail": "casey.ward@example.org",
+    "adviser": {
+      "turns": 5,
+      "words": 72,
+      "avgWordsPerTurn": 14.4,
+      "wordShare": 53
+    },
+    "prospect": {
+      "turns": 4,
+      "words": 63,
+      "avgWordsPerTurn": 15.8,
+      "wordShare": 47
+    },
+    "talkTimeMs": 2980000,
+    "durationMs": 3120000,
+    "transcriptText": "Casey Ward: Thanks for making the time, Tomas. What made you look at Software Engineering?\nTomas Okafor: I have a degree in accounting, but I have been teaching myself to code for two years and I want structure.\nTomas Okafor: I also need something part time because I work.\nCasey Ward: That fits the part-time remote course with Partner University A, which starts on 7 December.\nTomas Okafor: How much is it, and can I pay it all at once?\nCasey Ward: The fee is 15,000 and yes, you can pay upfront.\nCasey Ward: Paying upfront means one payment two weeks before the start.\nTomas Okafor: I am worried about keeping up with the workload.\nCasey Ward: Most part-time students study about fifteen hours a week, and sessions are recorded.\nTomas Okafor: That works. I would like to go ahead with the December intake.\nCasey Ward: Great. I will send the agreement and the payment details today."
+  },
+  {
+    "callId": 5100200300400503,
+    "startedAt": "2026-10-01T22:00:00.000Z",
+    "phone": "+17025550133",
+    "adviserName": "Devon Hart",
+    "adviserEmail": "devon.hart@example.org",
+    "adviser": {
+      "turns": 1,
+      "words": 3,
+      "avgWordsPerTurn": 3,
+      "wordShare": 21
+    },
+    "prospect": {
+      "turns": 1,
+      "words": 11,
+      "avgWordsPerTurn": 11,
+      "wordShare": 79
+    },
+    "talkTimeMs": 840000,
+    "durationMs": 900000,
+    "transcriptText": "Devon Hart: Admissions, Devon speaking.\nUnknown caller: Hi, I saw your advert and wanted to ask about courses."
+  },
+  {
+    "callId": 5100200300400504,
+    "startedAt": "2026-10-01T23:00:00.000Z",
+    "phone": "+14155550162",
+    "adviserName": "Devon Hart",
+    "adviserEmail": "devon.hart@example.org",
+    "adviser": {
+      "turns": 2,
+      "words": 22,
+      "avgWordsPerTurn": 11,
+      "wordShare": 51
+    },
+    "prospect": {
+      "turns": 2,
+      "words": 21,
+      "avgWordsPerTurn": 10.5,
+      "wordShare": 49
+    },
+    "talkTimeMs": 1100000,
+    "durationMs": 1200000,
+    "transcriptText": "Devon Hart: Thanks for calling back, Sam. Shall we go through the part-time timetable?\nSam Chen: Yes please. I think I want the intake that starts in the middle of December.\nDevon Hart: We can look at that, and at the instalment plans.\nSam Chen: Good. Nine instalments would suit me."
+  }
+]
