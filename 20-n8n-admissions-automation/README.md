@@ -195,17 +195,18 @@ first start takes a few minutes while n8n prepares its database.
 
 ## What a run proves, and what it does not
 
-It proves that the files import into n8n 2.42.3, that the wiring and
-expressions resolve, that every branch runs, and that the rules give the
-stated output for the synthetic cases. Node parameters were also checked
-against the node definitions that n8n release ships.
+`node scripts/verify.mjs` proves that the files import into n8n 2.42.3, that
+the wiring and expressions resolve, that every branch runs, and that the rules
+give the stated output for the synthetic cases. Node parameters were also
+checked against the node definitions that n8n release ships.
 
-A pinned node does not execute, so pressing Execute never evaluates the
-expressions in its settings. `scripts/verify.mjs` covers that. In the copy it
-imports, it puts a Set node beside each pinned node, holding that node's
-expressions, so n8n evaluates them on the same items. The check fails if one
-errors or comes back empty. It cannot tell whether a value that resolves is
-the right one; the rule outputs in `expected/` are what pin values.
+Pressing Execute in the editor shows less than the script does. A pinned node
+does not execute, so n8n never evaluates the expressions in its settings. The
+script covers that: in the copy it imports, it puts a Set node beside each
+pinned node, holding that node's expressions, so n8n evaluates them on the
+same items. The check fails if one errors or comes back empty. It cannot tell
+whether a value that resolves is the right one; the rule outputs in
+`expected/` are what pin values.
 
 It does not prove that HubSpot, Dialpad, Confluence, DocuSign, Xero, Gmail or
 Google accept the requests. Those are written against each vendor's
@@ -231,6 +232,7 @@ documentation and are never sent here.
 | Call-note review | A prefilled form the adviser corrects | Simplest fit |
 | Study mode and delivery | Two properties, as on the course sheet; one "Delivery method" property in the original | Simplest fit |
 | Where the email template and the document links live | A Google Doc and a tab of the team's sheet | Simplest fit |
+| When the follow-up email is filled | Whenever every detail it needs has a value, which in practice is after a consultation | Simplest fit |
 | Coaching focus | One sheet row per month | Simplest fit |
 | Completion evidence | The adviser's notes, shown to Admissions | Simplest fit |
 | Switching the scheduling mode | An n8n form that writes a settings row | Simplest fit |
