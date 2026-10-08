@@ -6,6 +6,7 @@
     {"file": "01-contact-and-course-context.json", "runs": ["When called by another workflow"], "expect": {"Build context bundle": "01-build-context-bundle.json"}, "mustContain": [{"node": "Get owner", "text": "fallbackOwnerId"}]},
     {"file": "02-enquiry-draft.json", "runs": ["Shared enquiry inbox", "Adviser inbox"], "expect": {"Check dates against the sheet": "02-check-dates-against-the-sheet.json"}, "contextPin": "Get contact and course context", "textPins": [{"node": "Get playbook", "path": ["body", "plainText", "value"], "file": "fixtures/playbook.md"}]},
     {"file": "08-enrolment-handover.json", "runs": ["Enrolment confirmed in HubSpot"], "expect": {"Build enrolment record": "08-build-enrolment-record.json"}, "contextPin": "Get contact and course context"},
-    {"file": "03-missed-first-call.json", "runs": ["Every 5 minutes"], "expect": {"Work out the next call date": "03-work-out-the-next-call-date.json"}, "contextPin": "Get contact and course context"}
+    {"file": "03-missed-first-call.json", "runs": ["Every 5 minutes"], "expect": {"Work out the next call date": "03-work-out-the-next-call-date.json"}, "contextPin": "Get contact and course context"},
+    {"file": "04-webinar-follow-up.json", "runs": ["Every weekday at 8am"], "expect": {"Pick registrants to follow up": "04-pick-registrants-to-follow-up.json"}, "contextPin": "Get contact and course context"}
   ]
 }

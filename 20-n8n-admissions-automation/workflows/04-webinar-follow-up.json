@@ -1,0 +1,882 @@
+{
+  "id": "adm04WebinarFollowUp",
+  "name": "04 Webinar follow-up",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1. Who registered for yesterday's webinar?\nBoth lists come from the sheet the team maintains. A rule node keeps the registrants of a webinar held yesterday who have not been followed up yet.",
+        "height": 900,
+        "width": 1860,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -78,
+        -240
+      ],
+      "id": "79ca09c3-139f-4548-ac52-a9da8af0dfd6",
+      "name": "Note: who"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Attended or not\nPeople who came get material that assumes they saw the session, and their adviser gets a task. People who registered and did not come get a different sequence. Unknown addresses are skipped.",
+        "height": 900,
+        "width": 1640,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1794,
+        -240
+      ],
+      "id": "78b1596e-468c-452c-af00-ce59d7cb72d9",
+      "name": "Note: route"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Mark the row\nThe sheet row is stamped, so running this again changes nothing.",
+        "height": 900,
+        "width": 520,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3445,
+        -240
+      ],
+      "id": "a2d45662-3943-441f-ac99-7e92d9357abc",
+      "name": "Note: mark"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1aae4f62-0a7e-4b9c-a60a-b31d8941c516",
+      "name": "Every weekday at 8am"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "referenceSheetId",
+              "name": "referenceSheetId",
+              "value": "synthetic-admissions-reference-sheet",
+              "type": "string"
+            },
+            {
+              "id": "attendedSequenceId",
+              "name": "attendedSequenceId",
+              "value": "70000002",
+              "type": "string"
+            },
+            {
+              "id": "missedWebinarSequenceId",
+              "name": "missedWebinarSequenceId",
+              "value": "70000003",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        260,
+        0
+      ],
+      "id": "774693cf-0583-46df-adb2-01a6cde900fa",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.referenceSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "webinars"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        520,
+        0
+      ],
+      "id": "bd13f15e-00a1-4682-a6bc-6f069c757ad9",
+      "name": "Get webinars",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "admCredGoogleSheets",
+          "name": "Google Sheets"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.date }}",
+              "rightValue": "={{ DateTime.fromISO($('Every weekday at 8am').first().json.timestamp, { setZone: true }).minus({ days: 1 }).toISODate() }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        780,
+        0
+      ],
+      "id": "f6fa49c3-5a18-41d9-a003-61e6846a62c3",
+      "name": "Held yesterday?"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.referenceSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "webinar_registrants"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "0f865295-6f63-4a64-a0e7-6b3754319176",
+      "name": "Get registrants",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "admCredGoogleSheets",
+          "name": "Google Sheets"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rule node. One item per person to follow up: registered for a webinar held\n// yesterday and not yet followed up.\nconst held = new Map($('Held yesterday?').all().map((w) => [w.json.webinar_id, w.json.title]));\nreturn $input.all()\n  .filter((r) => held.has(r.json.webinar_id) && !r.json.followed_up)\n  .map((r) => ({\n    json: {\n      rowNumber: r.json.row_number,\n      webinarId: r.json.webinar_id,\n      webinarTitle: held.get(r.json.webinar_id),\n      email: r.json.email,\n      attended: String(r.json.attended).toUpperCase() === 'TRUE',\n    },\n  }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1352,
+        0
+      ],
+      "id": "b5aa1a9c-c49c-47a9-a60d-13fcdead19d1",
+      "name": "Pick registrants to follow up"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "adm01ContactContext"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.email }}",
+            "phone": "",
+            "contactId": "",
+            "now": "={{ $('Every weekday at 8am').first().json.timestamp }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contactId",
+              "displayName": "contactId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "now",
+              "displayName": "now",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1872,
+        0
+      ],
+      "id": "2a23fa3a-30b5-4f1f-ae19-efc7d0a27386",
+      "name": "Get contact and course context"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2132,
+        0
+      ],
+      "id": "3eb3ae15-8b6d-47ab-a0ad-26e790da80c5",
+      "name": "Known contact?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Pick registrants to follow up').item.json.attended }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2392,
+        0
+      ],
+      "id": "31c4ec82-6527-41a0-a065-d089e7292a0b",
+      "name": "Attended?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.hubapi.com/automation/v4/sequences/enrollments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ sequenceId: $('Config').first().json.attendedSequenceId, contactId: $json.contact.id, senderEmail: $json.owner.email }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2704,
+        0
+      ],
+      "id": "b14e973d-2aa2-491d-a52a-0d235bbb4947",
+      "name": "Enrol in attended sequence",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "engagement",
+        "type": "task",
+        "dueDate": "={{ DateTime.fromISO($('Every weekday at 8am').first().json.timestamp, { setZone: true }).toISO() }}",
+        "metadata": {
+          "body": "={{ 'Attended \"' + $('Pick registrants to follow up').item.json.webinarTitle + '\". The attended sequence has started.' }}",
+          "forObjectType": "CONTACT",
+          "status": "NOT_STARTED",
+          "subject": "={{ 'Follow up after the webinar: ' + $('Attended?').item.json.contact.firstName }}"
+        },
+        "additionalFields": {
+          "associations": {
+            "contactIds": "={{ $('Attended?').item.json.contact.id }}",
+            "ownerId": "={{ $('Attended?').item.json.owner.id }}"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        2964,
+        0
+      ],
+      "id": "0f127bc9-c88c-4824-ae43-e0ae0d9471b7",
+      "name": "Create adviser follow-up task",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.hubapi.com/automation/v4/sequences/enrollments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ sequenceId: $('Config').first().json.missedWebinarSequenceId, contactId: $json.contact.id, senderEmail: $json.owner.email }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2704,
+        300
+      ],
+      "id": "56a53f12-ddff-45a1-ad41-20cf29e3686e",
+      "name": "Enrol in missed-webinar sequence",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.referenceSheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "webinar_registrants"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Pick registrants to follow up').item.json.rowNumber }}",
+            "followed_up": "={{ DateTime.fromISO($('Every weekday at 8am').first().json.timestamp, { setZone: true }).toISODate() }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "followed_up",
+              "displayName": "followed_up",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3536,
+        140
+      ],
+      "id": "bf5ccc9a-406d-49c4-ad4c-19c1af936181",
+      "name": "Mark registrant as followed up",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "admCredGoogleSheets",
+          "name": "Google Sheets"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every weekday at 8am": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get webinars",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get webinars": {
+      "main": [
+        [
+          {
+            "node": "Held yesterday?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Held yesterday?": {
+      "main": [
+        [
+          {
+            "node": "Get registrants",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get registrants": {
+      "main": [
+        [
+          {
+            "node": "Pick registrants to follow up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick registrants to follow up": {
+      "main": [
+        [
+          {
+            "node": "Get contact and course context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get contact and course context": {
+      "main": [
+        [
+          {
+            "node": "Known contact?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Known contact?": {
+      "main": [
+        [
+          {
+            "node": "Attended?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attended?": {
+      "main": [
+        [
+          {
+            "node": "Enrol in attended sequence",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enrol in missed-webinar sequence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrol in attended sequence": {
+      "main": [
+        [
+          {
+            "node": "Create adviser follow-up task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create adviser follow-up task": {
+      "main": [
+        [
+          {
+            "node": "Mark registrant as followed up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrol in missed-webinar sequence": {
+      "main": [
+        [
+          {
+            "node": "Mark registrant as followed up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Every weekday at 8am": [
+      {
+        "json": {
+          "timestamp": "2026-10-22T08:00:00.000+13:00",
+          "Readable date": "October 22nd 2026, 8:00:00 am",
+          "Day of week": "Thursday",
+          "Timezone": "Pacific/Auckland (UTC+13:00)"
+        }
+      }
+    ],
+    "Get webinars": [
+      {
+        "json": {
+          "row_number": 2,
+          "webinar_id": "W1",
+          "title": "Careers in data: what the first year looks like",
+          "date": "2026-10-14",
+          "time": "18:00",
+          "timezone": "Australia/Sydney",
+          "programme": "data_science_ai"
+        }
+      },
+      {
+        "json": {
+          "row_number": 3,
+          "webinar_id": "W2",
+          "title": "Cyber security entry routes",
+          "date": "2026-09-30",
+          "time": "12:00",
+          "timezone": "Asia/Singapore",
+          "programme": "cyber_security"
+        }
+      },
+      {
+        "json": {
+          "row_number": 4,
+          "webinar_id": "W3",
+          "title": "Ask an adviser: part-time study",
+          "date": "2026-10-21",
+          "time": "19:00",
+          "timezone": "Australia/Sydney",
+          "programme": "all"
+        }
+      }
+    ],
+    "Get registrants": [
+      {
+        "json": {
+          "row_number": 2,
+          "webinar_id": "W3",
+          "email": "sam.chen@example.com",
+          "attended": "TRUE",
+          "followed_up": ""
+        }
+      },
+      {
+        "json": {
+          "row_number": 3,
+          "webinar_id": "W3",
+          "email": "tomas.okafor@example.com",
+          "attended": "FALSE",
+          "followed_up": ""
+        }
+      },
+      {
+        "json": {
+          "row_number": 4,
+          "webinar_id": "W3",
+          "email": "jordan.lee@example.net",
+          "attended": "TRUE",
+          "followed_up": ""
+        }
+      },
+      {
+        "json": {
+          "row_number": 5,
+          "webinar_id": "W3",
+          "email": "alex.rivera@example.com",
+          "attended": "TRUE",
+          "followed_up": "2026-10-22"
+        }
+      },
+      {
+        "json": {
+          "row_number": 6,
+          "webinar_id": "W1",
+          "email": "priya.nair@example.com",
+          "attended": "TRUE",
+          "followed_up": ""
+        }
+      }
+    ],
+    "Get contact and course context": [
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "104",
+            "email": "sam.chen@example.com",
+            "firstName": "Sam",
+            "lastName": "Chen",
+            "phone": "+14155550162",
+            "programme": "software_engineering",
+            "region": "us",
+            "studyMode": "part_time",
+            "leadStatus": "OPEN",
+            "entryRoute": "standard",
+            "cohortStartDate": null,
+            "paymentPlan": null
+          },
+          "owner": {
+            "id": "7004",
+            "name": "Devon Hart",
+            "email": "devon.hart@example.org"
+          },
+          "recentNotes": [],
+          "cohorts": [
+            {
+              "programme": "software_engineering",
+              "partner": "Partner University A",
+              "region": "us",
+              "studyMode": "part_time",
+              "delivery": "remote",
+              "startDate": "2026-12-07",
+              "applicationCutoff": "2026-11-27",
+              "price": 15000
+            }
+          ],
+          "webinars": []
+        }
+      },
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "106",
+            "email": "tomas.okafor@example.com",
+            "firstName": "Tomas",
+            "lastName": "Okafor",
+            "phone": "+13035550188",
+            "programme": "software_engineering",
+            "region": "us",
+            "studyMode": "part_time",
+            "leadStatus": "QUALIFIED",
+            "entryRoute": "standard",
+            "cohortStartDate": "2026-12-07",
+            "paymentPlan": "upfront"
+          },
+          "owner": {
+            "id": "7003",
+            "name": "Casey Ward",
+            "email": "casey.ward@example.org"
+          },
+          "recentNotes": [
+            {
+              "at": "2026-10-01T20:00:00.000Z",
+              "text": "Consultation held. Paying the full fee upfront for the December intake."
+            }
+          ],
+          "cohorts": [
+            {
+              "programme": "software_engineering",
+              "partner": "Partner University A",
+              "region": "us",
+              "studyMode": "part_time",
+              "delivery": "remote",
+              "startDate": "2026-12-07",
+              "applicationCutoff": "2026-11-27",
+              "price": 15000
+            }
+          ],
+          "webinars": []
+        }
+      },
+      {
+        "json": {
+          "found": false,
+          "lookedUp": "jordan.lee@example.net"
+        }
+      }
+    ],
+    "Enrol in attended sequence": [
+      {
+        "json": {
+          "id": "88002",
+          "toEmail": "sam.chen@example.com",
+          "enrolledAt": "2026-10-21T19:00:05.000Z"
+        }
+      }
+    ],
+    "Create adviser follow-up task": [
+      {
+        "json": {
+          "engagement": {
+            "id": 9412,
+            "type": "TASK",
+            "ownerId": 7004
+          },
+          "associations": {
+            "contactIds": [
+              104
+            ]
+          },
+          "metadata": {
+            "subject": "Follow up after the webinar: Sam",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      }
+    ],
+    "Enrol in missed-webinar sequence": [
+      {
+        "json": {
+          "id": "88003",
+          "toEmail": "tomas.okafor@example.com",
+          "enrolledAt": "2026-10-21T19:00:06.000Z"
+        }
+      }
+    ],
+    "Mark registrant as followed up": [
+      {
+        "json": {
+          "row_number": 2,
+          "followed_up": "2026-10-22"
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "adm09ErrorHandler"
+  }
+}

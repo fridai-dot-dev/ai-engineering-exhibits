@@ -1,0 +1,5 @@
+[
+  { "rowNumber": 2, "webinarId": "W3", "webinarTitle": "Ask an adviser: part-time study", "email": "sam.chen@example.com", "attended": true },
+  { "rowNumber": 3, "webinarId": "W3", "webinarTitle": "Ask an adviser: part-time study", "email": "tomas.okafor@example.com", "attended": false },
+  { "rowNumber": 4, "webinarId": "W3", "webinarTitle": "Ask an adviser: part-time study", "email": "jordan.lee@example.net", "attended": true }
+]
