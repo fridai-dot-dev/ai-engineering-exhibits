@@ -1,0 +1,1249 @@
+{
+  "id": "adm06ConsultationOutcome",
+  "name": "06 Consultation outcome and alternative entry",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1. The adviser records what happened\nTwo contact properties start this: the outcome of a consultation, and the status of the preparatory courses on the alternative route.",
+        "height": 620,
+        "width": 1340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -78,
+        -240
+      ],
+      "id": "1636986f-cb7e-4d4f-a9c4-684f4b76ac6b",
+      "name": "Note: start"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Outcome to next steps\nA rule node turns the recorded outcome into a lead status and dated tasks. No model is involved, and \"not proceeding\" creates no task.",
+        "height": 620,
+        "width": 1120,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1274,
+        -240
+      ],
+      "id": "ca4b1933-65ee-4458-abef-6b213b33e2b2",
+      "name": "Note: outcome"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Human gate\nWhen the preparatory courses are marked complete, Admissions see the adviser's notes and approve or send back. It is a completion check.",
+        "height": 760,
+        "width": 860,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1274,
+        440
+      ],
+      "id": "f08687cb-73d1-4bf3-afb3-b01e2c6436fb",
+      "name": "Note: gate"
+    },
+    {
+      "parameters": {
+        "content": "## 4. After the check\nApproval lets the adviser proceed to enrolment. A send-back asks the adviser to follow up on the evidence.",
+        "height": 760,
+        "width": 860,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2145,
+        440
+      ],
+      "id": "04563365-7582-4bdd-a6ca-1003852e06a2",
+      "name": "Note: after"
+    },
+    {
+      "parameters": {
+        "eventsUi": {
+          "eventValues": [
+            {
+              "name": "contact.propertyChange",
+              "property": "consultation_outcome"
+            },
+            {
+              "name": "contact.propertyChange",
+              "property": "prep_course_status"
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspotTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b0cf8af7-ac4a-443e-aff7-d625ef9185ab",
+      "name": "Outcome recorded in HubSpot",
+      "credentials": {
+        "hubspotDeveloperApi": {
+          "id": "admCredHubspotDev",
+          "name": "HubSpot developer app"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "admissionsEmail",
+              "name": "admissionsEmail",
+              "value": "morgan.blake@example.org",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        260,
+        0
+      ],
+      "id": "4516c1de-b9b4-43ec-a428-1f230dd1bb59",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "adm01ContactContext"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "",
+            "phone": "",
+            "contactId": "={{ String($json.objectId) }}",
+            "now": "={{ new Date($json.occurredAt).toISOString() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contactId",
+              "displayName": "contactId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "now",
+              "displayName": "now",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        520,
+        0
+      ],
+      "id": "63e8babf-841a-4e68-ae9f-21f9bde11694",
+      "name": "Get contact and course context"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c1",
+                    "leftValue": "={{ $('Outcome recorded in HubSpot').item.json.propertyName }}",
+                    "rightValue": "consultation_outcome",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Outcome"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c1",
+                    "leftValue": "={{ $('Outcome recorded in HubSpot').item.json.propertyName }}",
+                    "rightValue": "prep_course_status",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Preparatory course"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        884,
+        0
+      ],
+      "id": "bad3fc5a-7ac6-4c75-aacd-b6fd35a3f6dd",
+      "name": "Which property changed?"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rule node. The adviser has recorded how the consultation ended. That outcome,\n// and nothing else, decides the lead status, the preparatory-course status and\n// the tasks that follow. Dates count from the day the outcome was recorded, in UTC.\nconst day = (iso) => new Date(iso + 'T00:00:00Z');\nconst iso = (date) => date.toISOString().slice(0, 10);\nconst addDays = (from, n) => { const d = day(from); d.setUTCDate(d.getUTCDate() + n); return iso(d); };\nconst addWorkingDays = (from, n) => {\n  const d = day(from);\n  while (n > 0) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6) n -= 1; }\n  return iso(d);\n};\nconst OUTCOMES = {\n  ready_to_enrol: (name, today) => ({ leadStatus: 'QUALIFIED', prepCourseStatus: 'not_applicable', tasks: [\n    { subject: 'Send enrolment details: ' + name, body: 'The consultation ended with a decision to enrol. Send the agreed course and payment details.', dueDate: today },\n    { subject: 'Confirm enrolment in HubSpot: ' + name, body: 'Mark the enrolment as confirmed once the applicant has agreed. That starts the handover.', dueDate: addWorkingDays(today, 2) },\n  ] }),\n  follow_up: (name, today) => ({ leadStatus: 'WARM', prepCourseStatus: 'not_applicable', tasks: [\n    { subject: 'Follow-up call: ' + name, body: 'The applicant wanted time to decide.', dueDate: addWorkingDays(today, 3) },\n  ] }),\n  alternative_entry: (name, today) => ({ leadStatus: 'WARM', prepCourseStatus: 'assigned', tasks: [\n    { subject: 'Send preparatory course details: ' + name, body: 'The applicant is taking the alternative route. Send the designated free preparatory courses.', dueDate: today },\n    { subject: 'Check preparatory course progress: ' + name, body: 'Ask how the preparatory courses are going. Set the status to completed when the applicant has finished them.', dueDate: addDays(today, 14) },\n  ] }),\n  not_proceeding: () => ({ leadStatus: 'COLD', prepCourseStatus: 'not_applicable', tasks: [] }),\n};\n\nconst events = $('Outcome recorded in HubSpot').all().map((e) => e.json);\nreturn $input.all().map((item, i) => {\n  const { contact, owner } = item.json;\n  const event = events.find((e) => String(e.objectId) === contact.id && e.propertyName === 'consultation_outcome');\n  const outcome = OUTCOMES[event.propertyValue];\n  if (!outcome) throw new Error('Contact ' + contact.id + ': unknown consultation outcome ' + event.propertyValue);\n  const today = new Date(event.occurredAt).toISOString().slice(0, 10);\n  return {\n    json: { contactId: contact.id, email: contact.email, ownerId: owner.id, outcome: event.propertyValue, ...outcome(contact.firstName + ' ' + contact.lastName, today) },\n    pairedItem: i,\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1352,
+        0
+      ],
+      "id": "cb2bbdae-1d14-4499-aff3-5b16e664b1be",
+      "name": "Build next tasks from the outcome"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "email": "={{ $json.email }}",
+        "additionalFields": {
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "hs_lead_status",
+                "value": "={{ $json.leadStatus }}"
+              },
+              {
+                "property": "prep_course_status",
+                "value": "={{ $json.prepCourseStatus }}"
+              }
+            ]
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        1664,
+        -100
+      ],
+      "id": "da71525e-7b44-4883-af27-420e5862e03f",
+      "name": "Update contact",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "tasks",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "contactId, ownerId",
+        "options": {
+          "destinationFieldName": "task"
+        }
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        120
+      ],
+      "id": "08850e6d-3c50-428a-a375-b6c155903208",
+      "name": "Split out tasks"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "engagement",
+        "type": "task",
+        "dueDate": "={{ $json.task.dueDate + 'T00:00:00.000Z' }}",
+        "metadata": {
+          "body": "={{ $json.task.body }}",
+          "forObjectType": "CONTACT",
+          "status": "NOT_STARTED",
+          "subject": "={{ $json.task.subject }}"
+        },
+        "additionalFields": {
+          "associations": {
+            "contactIds": "={{ $json.contactId }}",
+            "ownerId": "={{ $json.ownerId }}"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        1976,
+        120
+      ],
+      "id": "ec9af170-daa1-471f-a264-a07405772edc",
+      "name": "Create tasks",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Outcome recorded in HubSpot').item.json.propertyValue }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1352,
+        720
+      ],
+      "id": "ce899528-07cf-4b36-ac5f-f1f982346f22",
+      "name": "Preparatory course completed?"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $('Config').first().json.admissionsEmail }}",
+        "subject": "={{ 'Alternative entry: completion check for ' + $json.contact.firstName + ' ' + $json.contact.lastName }}",
+        "message": "={{ 'Please check the completion evidence for ' + $json.contact.firstName + ' ' + $json.contact.lastName + ', who is applying for ' + $json.contact.programme + ' by the alternative route.\\n\\nAdviser: ' + $json.owner.name + '\\n\\nRecent notes:\\n' + $json.recentNotes.map((n) => n.at.slice(0, 10) + ': ' + n.text).join('\\n') + '\\n\\nApprove if the designated preparatory courses are complete. This is a completion check, not an assessment.' }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Preparatory courses are complete",
+            "disapproveLabel": "Send back to the adviser"
+          }
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1664,
+        720
+      ],
+      "id": "dffa03ec-7ec2-44da-aaf1-6cb3af0d9ead",
+      "name": "Ask Admissions to check completion evidence",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "admCredGmailShared",
+          "name": "Gmail (shared enquiry inbox)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1924,
+        720
+      ],
+      "id": "23ccce86-2361-48fe-adc5-79b74af45b22",
+      "name": "Approved?"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "email": "={{ $('Preparatory course completed?').item.json.contact.email }}",
+        "additionalFields": {
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "prep_course_status",
+                "value": "approved"
+              },
+              {
+                "property": "alt_entry_approved",
+                "value": "true"
+              }
+            ]
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        2236,
+        640
+      ],
+      "id": "695dc107-cb89-425e-a4ab-f411904e9968",
+      "name": "Mark alternative entry approved",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "engagement",
+        "type": "task",
+        "dueDate": "={{ new Date($('Outcome recorded in HubSpot').item.json.occurredAt).toISOString() }}",
+        "metadata": {
+          "body": "Admissions confirmed the preparatory courses are complete. Proceed to enrolment.",
+          "forObjectType": "CONTACT",
+          "status": "NOT_STARTED",
+          "subject": "={{ 'Alternative entry approved: ' + $('Preparatory course completed?').item.json.contact.firstName + ' ' + $('Preparatory course completed?').item.json.contact.lastName }}"
+        },
+        "additionalFields": {
+          "associations": {
+            "contactIds": "={{ $('Preparatory course completed?').item.json.contact.id }}",
+            "ownerId": "={{ $('Preparatory course completed?').item.json.owner.id }}"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        2496,
+        640
+      ],
+      "id": "d8fe2a7f-e938-40a2-a22d-4f67926d0079",
+      "name": "Create task: proceed to enrolment",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "engagement",
+        "type": "task",
+        "dueDate": "={{ new Date($('Outcome recorded in HubSpot').item.json.occurredAt).toISOString() }}",
+        "metadata": {
+          "body": "Admissions could not confirm the preparatory courses are complete. Follow up with the applicant, then set the status to completed again.",
+          "forObjectType": "CONTACT",
+          "status": "NOT_STARTED",
+          "subject": "={{ 'Completion evidence sent back: ' + $('Preparatory course completed?').item.json.contact.firstName + ' ' + $('Preparatory course completed?').item.json.contact.lastName }}"
+        },
+        "additionalFields": {
+          "associations": {
+            "contactIds": "={{ $('Preparatory course completed?').item.json.contact.id }}",
+            "ownerId": "={{ $('Preparatory course completed?').item.json.owner.id }}"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        2236,
+        900
+      ],
+      "id": "1ff3d4fe-d248-40c5-a61d-175315ba5b53",
+      "name": "Create task: follow up on evidence",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "admCredHubspotToken",
+          "name": "HubSpot app token"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Outcome recorded in HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get contact and course context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get contact and course context": {
+      "main": [
+        [
+          {
+            "node": "Which property changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Which property changed?": {
+      "main": [
+        [
+          {
+            "node": "Build next tasks from the outcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparatory course completed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build next tasks from the outcome": {
+      "main": [
+        [
+          {
+            "node": "Update contact",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split out tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split out tasks": {
+      "main": [
+        [
+          {
+            "node": "Create tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparatory course completed?": {
+      "main": [
+        [
+          {
+            "node": "Ask Admissions to check completion evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Admissions to check completion evidence": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Mark alternative entry approved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create task: follow up on evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark alternative entry approved": {
+      "main": [
+        [
+          {
+            "node": "Create task: proceed to enrolment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Outcome recorded in HubSpot": [
+      {
+        "json": {
+          "eventId": 4501,
+          "subscriptionId": 8802,
+          "portalId": 62515,
+          "appId": 54321,
+          "occurredAt": 1790888280000,
+          "subscriptionType": "contact.propertyChange",
+          "attemptNumber": 0,
+          "objectId": 106,
+          "propertyName": "consultation_outcome",
+          "propertyValue": "ready_to_enrol",
+          "changeSource": "CRM_UI",
+          "sourceId": "userId:81003"
+        }
+      },
+      {
+        "json": {
+          "eventId": 4502,
+          "subscriptionId": 8802,
+          "portalId": 62515,
+          "appId": 54321,
+          "occurredAt": 1790902800000,
+          "subscriptionType": "contact.propertyChange",
+          "attemptNumber": 0,
+          "objectId": 107,
+          "propertyName": "consultation_outcome",
+          "propertyValue": "alternative_entry",
+          "changeSource": "CRM_UI",
+          "sourceId": "userId:81003"
+        }
+      },
+      {
+        "json": {
+          "eventId": 4503,
+          "subscriptionId": 8802,
+          "portalId": 62515,
+          "appId": 54321,
+          "occurredAt": 1790907000000,
+          "subscriptionType": "contact.propertyChange",
+          "attemptNumber": 0,
+          "objectId": 104,
+          "propertyName": "consultation_outcome",
+          "propertyValue": "follow_up",
+          "changeSource": "CRM_UI",
+          "sourceId": "userId:81003"
+        }
+      },
+      {
+        "json": {
+          "eventId": 4504,
+          "subscriptionId": 8802,
+          "portalId": 62515,
+          "appId": 54321,
+          "occurredAt": 1790910000000,
+          "subscriptionType": "contact.propertyChange",
+          "attemptNumber": 0,
+          "objectId": 109,
+          "propertyName": "consultation_outcome",
+          "propertyValue": "not_proceeding",
+          "changeSource": "CRM_UI",
+          "sourceId": "userId:81003"
+        }
+      },
+      {
+        "json": {
+          "eventId": 4505,
+          "subscriptionId": 8803,
+          "portalId": 62515,
+          "appId": 54321,
+          "occurredAt": 1792458000000,
+          "subscriptionType": "contact.propertyChange",
+          "attemptNumber": 0,
+          "objectId": 107,
+          "propertyName": "prep_course_status",
+          "propertyValue": "completed",
+          "changeSource": "CRM_UI",
+          "sourceId": "userId:81003"
+        }
+      },
+      {
+        "json": {
+          "eventId": 4506,
+          "subscriptionId": 8803,
+          "portalId": 62515,
+          "appId": 54321,
+          "occurredAt": 1792462200000,
+          "subscriptionType": "contact.propertyChange",
+          "attemptNumber": 0,
+          "objectId": 108,
+          "propertyName": "prep_course_status",
+          "propertyValue": "completed",
+          "changeSource": "CRM_UI",
+          "sourceId": "userId:81003"
+        }
+      },
+      {
+        "json": {
+          "eventId": 4507,
+          "subscriptionId": 8803,
+          "portalId": 62515,
+          "appId": 54321,
+          "occurredAt": 1792465200000,
+          "subscriptionType": "contact.propertyChange",
+          "attemptNumber": 0,
+          "objectId": 110,
+          "propertyName": "prep_course_status",
+          "propertyValue": "assigned",
+          "changeSource": "CRM_UI",
+          "sourceId": "userId:81003"
+        }
+      }
+    ],
+    "Get contact and course context": [
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "106",
+            "email": "tomas.okafor@example.com",
+            "firstName": "Tomas",
+            "lastName": "Okafor",
+            "phone": "+13035550188",
+            "programme": "software_engineering",
+            "region": "us",
+            "studyMode": "part_time",
+            "leadStatus": "WARM",
+            "entryRoute": "standard",
+            "cohortStartDate": "2026-12-07",
+            "paymentPlan": "upfront"
+          },
+          "owner": {
+            "id": "7003",
+            "name": "Casey Ward",
+            "email": "casey.ward@example.org"
+          },
+          "recentNotes": [
+            {
+              "at": "2026-10-01T20:00:00.000Z",
+              "text": "Consultation held. Paying the full fee upfront for the December intake."
+            }
+          ],
+          "cohorts": [
+            {
+              "programme": "software_engineering",
+              "partner": "Partner University A",
+              "region": "us",
+              "studyMode": "part_time",
+              "delivery": "remote",
+              "startDate": "2026-12-07",
+              "applicationCutoff": "2026-11-27",
+              "price": 15000
+            }
+          ],
+          "webinars": [
+            {
+              "id": "W3",
+              "title": "Ask an adviser: part-time study",
+              "date": "2026-10-21",
+              "time": "19:00",
+              "timezone": "Australia/Sydney"
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "107",
+            "email": "ana.costa@example.com",
+            "firstName": "Ana",
+            "lastName": "Costa",
+            "phone": "+15035550121",
+            "programme": "data_science_ai",
+            "region": "au",
+            "studyMode": "part_time",
+            "leadStatus": "WARM",
+            "entryRoute": "alternative",
+            "cohortStartDate": null,
+            "paymentPlan": null
+          },
+          "owner": {
+            "id": "7003",
+            "name": "Casey Ward",
+            "email": "casey.ward@example.org"
+          },
+          "recentNotes": [],
+          "cohorts": [],
+          "webinars": []
+        }
+      },
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "104",
+            "email": "sam.chen@example.com",
+            "firstName": "Sam",
+            "lastName": "Chen",
+            "phone": "+14155550162",
+            "programme": "software_engineering",
+            "region": "us",
+            "studyMode": "part_time",
+            "leadStatus": "OPEN",
+            "entryRoute": "standard",
+            "cohortStartDate": null,
+            "paymentPlan": null
+          },
+          "owner": {
+            "id": "7004",
+            "name": "Devon Hart",
+            "email": "devon.hart@example.org"
+          },
+          "recentNotes": [],
+          "cohorts": [
+            {
+              "programme": "software_engineering",
+              "partner": "Partner University A",
+              "region": "us",
+              "studyMode": "part_time",
+              "delivery": "remote",
+              "startDate": "2026-12-07",
+              "applicationCutoff": "2026-11-27",
+              "price": 15000
+            }
+          ],
+          "webinars": [
+            {
+              "id": "W3",
+              "title": "Ask an adviser: part-time study",
+              "date": "2026-10-21",
+              "time": "19:00",
+              "timezone": "Australia/Sydney"
+            }
+          ]
+        }
+      },
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "109",
+            "email": "lee.park@example.com",
+            "firstName": "Lee",
+            "lastName": "Park",
+            "phone": "+12065550144",
+            "programme": "cyber_security",
+            "region": "au",
+            "studyMode": "part_time",
+            "leadStatus": "WARM",
+            "entryRoute": "standard",
+            "cohortStartDate": null,
+            "paymentPlan": null
+          },
+          "owner": {
+            "id": "7004",
+            "name": "Devon Hart",
+            "email": "devon.hart@example.org"
+          },
+          "recentNotes": [],
+          "cohorts": [],
+          "webinars": []
+        }
+      },
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "107",
+            "email": "ana.costa@example.com",
+            "firstName": "Ana",
+            "lastName": "Costa",
+            "phone": "+15035550121",
+            "programme": "data_science_ai",
+            "region": "au",
+            "studyMode": "part_time",
+            "leadStatus": "WARM",
+            "entryRoute": "alternative",
+            "cohortStartDate": null,
+            "paymentPlan": null
+          },
+          "owner": {
+            "id": "7003",
+            "name": "Casey Ward",
+            "email": "casey.ward@example.org"
+          },
+          "recentNotes": [
+            {
+              "at": "2026-10-19T22:40:00.000Z",
+              "text": "Sent both completion certificates for the preparatory courses. Saved to the contact."
+            },
+            {
+              "at": "2026-10-02T01:05:00.000Z",
+              "text": "No degree. Agreed to take the alternative route."
+            }
+          ],
+          "cohorts": [],
+          "webinars": []
+        }
+      },
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "108",
+            "email": "noor.haddad@example.com",
+            "firstName": "Noor",
+            "lastName": "Haddad",
+            "phone": "+14045550155",
+            "programme": "data_science_ai",
+            "region": "au",
+            "studyMode": "part_time",
+            "leadStatus": "WARM",
+            "entryRoute": "alternative",
+            "cohortStartDate": null,
+            "paymentPlan": null
+          },
+          "owner": {
+            "id": "7004",
+            "name": "Devon Hart",
+            "email": "devon.hart@example.org"
+          },
+          "recentNotes": [
+            {
+              "at": "2026-10-19T23:10:00.000Z",
+              "text": "Says both preparatory courses are finished. One certificate received; the second is still to come."
+            }
+          ],
+          "cohorts": [],
+          "webinars": []
+        }
+      },
+      {
+        "json": {
+          "found": true,
+          "contact": {
+            "id": "110",
+            "email": "ravi.mehta@example.com",
+            "firstName": "Ravi",
+            "lastName": "Mehta",
+            "phone": "+13125550166",
+            "programme": "data_science_ai",
+            "region": "au",
+            "studyMode": "part_time",
+            "leadStatus": "WARM",
+            "entryRoute": "alternative",
+            "cohortStartDate": null,
+            "paymentPlan": null
+          },
+          "owner": {
+            "id": "7003",
+            "name": "Casey Ward",
+            "email": "casey.ward@example.org"
+          },
+          "recentNotes": [],
+          "cohorts": [],
+          "webinars": []
+        }
+      }
+    ],
+    "Update contact": [
+      {
+        "json": {
+          "vid": 106,
+          "isNew": false
+        }
+      },
+      {
+        "json": {
+          "vid": 107,
+          "isNew": false
+        }
+      },
+      {
+        "json": {
+          "vid": 104,
+          "isNew": false
+        }
+      },
+      {
+        "json": {
+          "vid": 109,
+          "isNew": false
+        }
+      }
+    ],
+    "Create tasks": [
+      {
+        "json": {
+          "engagement": {
+            "id": 9431,
+            "type": "TASK",
+            "ownerId": 7003
+          },
+          "associations": {
+            "contactIds": [
+              106
+            ]
+          },
+          "metadata": {
+            "subject": "Send enrolment details: Tomas Okafor",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      },
+      {
+        "json": {
+          "engagement": {
+            "id": 9432,
+            "type": "TASK",
+            "ownerId": 7003
+          },
+          "associations": {
+            "contactIds": [
+              106
+            ]
+          },
+          "metadata": {
+            "subject": "Confirm enrolment in HubSpot: Tomas Okafor",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      },
+      {
+        "json": {
+          "engagement": {
+            "id": 9433,
+            "type": "TASK",
+            "ownerId": 7003
+          },
+          "associations": {
+            "contactIds": [
+              107
+            ]
+          },
+          "metadata": {
+            "subject": "Send preparatory course details: Ana Costa",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      },
+      {
+        "json": {
+          "engagement": {
+            "id": 9434,
+            "type": "TASK",
+            "ownerId": 7003
+          },
+          "associations": {
+            "contactIds": [
+              107
+            ]
+          },
+          "metadata": {
+            "subject": "Check preparatory course progress: Ana Costa",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      },
+      {
+        "json": {
+          "engagement": {
+            "id": 9435,
+            "type": "TASK",
+            "ownerId": 7004
+          },
+          "associations": {
+            "contactIds": [
+              104
+            ]
+          },
+          "metadata": {
+            "subject": "Follow-up call: Sam Chen",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      }
+    ],
+    "Ask Admissions to check completion evidence": [
+      {
+        "json": {
+          "data": {
+            "approved": true
+          }
+        }
+      },
+      {
+        "json": {
+          "data": {
+            "approved": false
+          }
+        }
+      }
+    ],
+    "Mark alternative entry approved": [
+      {
+        "json": {
+          "vid": 107,
+          "isNew": false
+        }
+      }
+    ],
+    "Create task: proceed to enrolment": [
+      {
+        "json": {
+          "engagement": {
+            "id": 9441,
+            "type": "TASK",
+            "ownerId": 7003
+          },
+          "associations": {
+            "contactIds": [
+              107
+            ]
+          },
+          "metadata": {
+            "subject": "Alternative entry approved: Ana Costa",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      }
+    ],
+    "Create task: follow up on evidence": [
+      {
+        "json": {
+          "engagement": {
+            "id": 9442,
+            "type": "TASK",
+            "ownerId": 7004
+          },
+          "associations": {
+            "contactIds": [
+              108
+            ]
+          },
+          "metadata": {
+            "subject": "Completion evidence sent back: Noor Haddad",
+            "status": "NOT_STARTED",
+            "forObjectType": "CONTACT"
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "adm09ErrorHandler"
+  }
+}

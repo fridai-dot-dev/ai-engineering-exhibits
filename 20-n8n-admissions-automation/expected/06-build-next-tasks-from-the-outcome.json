@@ -1,0 +1,66 @@
+[
+  {
+    "contactId": "106",
+    "email": "tomas.okafor@example.com",
+    "ownerId": "7003",
+    "outcome": "ready_to_enrol",
+    "leadStatus": "QUALIFIED",
+    "prepCourseStatus": "not_applicable",
+    "tasks": [
+      {
+        "subject": "Send enrolment details: Tomas Okafor",
+        "body": "The consultation ended with a decision to enrol. Send the agreed course and payment details.",
+        "dueDate": "2026-10-01"
+      },
+      {
+        "subject": "Confirm enrolment in HubSpot: Tomas Okafor",
+        "body": "Mark the enrolment as confirmed once the applicant has agreed. That starts the handover.",
+        "dueDate": "2026-10-05"
+      }
+    ]
+  },
+  {
+    "contactId": "107",
+    "email": "ana.costa@example.com",
+    "ownerId": "7003",
+    "outcome": "alternative_entry",
+    "leadStatus": "WARM",
+    "prepCourseStatus": "assigned",
+    "tasks": [
+      {
+        "subject": "Send preparatory course details: Ana Costa",
+        "body": "The applicant is taking the alternative route. Send the designated free preparatory courses.",
+        "dueDate": "2026-10-02"
+      },
+      {
+        "subject": "Check preparatory course progress: Ana Costa",
+        "body": "Ask how the preparatory courses are going. Set the status to completed when the applicant has finished them.",
+        "dueDate": "2026-10-16"
+      }
+    ]
+  },
+  {
+    "contactId": "104",
+    "email": "sam.chen@example.com",
+    "ownerId": "7004",
+    "outcome": "follow_up",
+    "leadStatus": "WARM",
+    "prepCourseStatus": "not_applicable",
+    "tasks": [
+      {
+        "subject": "Follow-up call: Sam Chen",
+        "body": "The applicant wanted time to decide.",
+        "dueDate": "2026-10-07"
+      }
+    ]
+  },
+  {
+    "contactId": "109",
+    "email": "lee.park@example.com",
+    "ownerId": "7004",
+    "outcome": "not_proceeding",
+    "leadStatus": "COLD",
+    "prepCourseStatus": "not_applicable",
+    "tasks": []
+  }
+]
