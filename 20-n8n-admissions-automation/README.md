@@ -14,6 +14,14 @@ You can import the files and press Execute with no credentials. Every node
 that calls a service or a model carries pinned synthetic output, and every
 rule runs for real.
 
+Three ways to read this, from least to most effort:
+
+- **Browse.** Each workflow has a screenshot of its canvas after a run, under [The workflows](#the-workflows).
+- **Open one in n8n.** Import a single file from the editor's menu and press Execute. See [Run it](#run-it).
+- **Check all nine.** One command runs every workflow and compares each rule's output with the expected file.
+
+![Canvas of workflow 08, the enrolment handover, after a run](img/08-enrolment-handover.png)
+
 ## How the pieces fit
 
 ```mermaid
@@ -168,7 +176,27 @@ The picture shows the daily run. The manager's form is a second trigger and runs
 
 ## Run it
 
-n8n 2.42.3 needs Node 24 or later.
+Built and tested on n8n 2.42.3. Nothing here needs a credential.
+
+### Open one workflow
+
+In a running n8n, start a new workflow, open the menu at the top right and
+choose **Import**, then **From file**, and pick a file from `workflows/`.
+**From URL** also works, with the raw address of a file, for example:
+
+```
+https://raw.githubusercontent.com/fridai-dot-dev/ai-engineering-exhibits/main/20-n8n-admissions-automation/workflows/02-enquiry-draft.json
+```
+
+Press **Execute workflow**, then click any node to see what it received and
+returned.
+
+- Nodes show a missing-credential warning. A run does not need credentials, because every node that calls out is pinned.
+- A workflow imported this way gets a new ID. It still runs, because a pinned parent uses the pinned result and does not call workflow 01. What it loses is its links to workflow 01 and to the error handler.
+
+### Import all nine with their links intact
+
+n8n 2.42.3 needs Node 24 or later. From this folder:
 
 ```bash
 npx n8n@2.42.3 start
@@ -176,13 +204,10 @@ npx n8n@2.42.3 start
 npx n8n@2.42.3 import:workflow --separate --input=workflows/
 ```
 
-Open a workflow and press **Execute workflow**.
+The command keeps each workflow's ID, so the calls to workflow 01 and the
+error handler point at the right workflows. Open 01 to run it on its own data.
 
-- Import with the command above, not the editor's file import. The editor assigns new IDs, which breaks the calls to workflow 01 and the link to the error handler.
-- Nodes show a missing-credential warning. A run does not need credentials, because every node that calls out is pinned.
-- A pinned parent does not call workflow 01. It uses the pinned result. Open 01 to run it on its own data.
-
-To check everything at once:
+### Check everything at once
 
 ```bash
 node scripts/verify.mjs
